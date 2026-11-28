@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/db.json
+data/db.json.tmp
+data/db.json.migrated
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/reports.jsonl
+.DS_Store
+backups/
+data/kuji.json
+.claude/
+playtest-report.md

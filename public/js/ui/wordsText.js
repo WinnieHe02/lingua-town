@@ -1,0 +1,38 @@
+// Lines for word lookups, translations and the vocabulary book, in the player's own language.
+const n = (en, zh, ja, ko, es) => ({ en, zh, ja, ko, es });
+
+export const WT = {
+  lookingUp: n("Looking it up…", "正在查……", "調べています…", "찾는 중…", "Buscando…"),
+  add: n("＋ Add to vocabulary book", "＋ 加入生词本", "＋ 単語帳に追加", "＋ 단어장에 추가", "＋ Añadir al vocabulario"),
+  saved: n("✓ In your vocabulary book", "✓ 已在生词本里", "✓ 単語帳に入っています", "✓ 단어장에 있어요", "✓ Está en tu vocabulario"),
+  offline: n("Word lookup needs the AI (the town is in offline mode).", "查词需要 AI（小镇现在是离线模式）。", "単語の検索には AI が必要です（オフラインモード中）。", "단어 찾기에는 AI가 필요해요 (오프라인 모드).", "Buscar palabras necesita la IA (modo sin conexión)."),
+  failed: n("Couldn't look that up. Try again.", "没查到，请再试一次。", "調べられませんでした。もう一度どうぞ。", "찾지 못했어요. 다시 해 보세요.", "No se pudo buscar. Inténtalo otra vez."),
+  rate: n("Lots of lookups! Wait a moment, then try again.", "查得太快啦！稍等一下再试。", "検索が多すぎます。少し待ってからどうぞ。", "너무 많이 찾았어요! 잠시 후 다시 해 보세요.", "¡Muchas búsquedas! Espera un momento."),
+  translate: n("Translate the whole line", "翻译整句", "文全体を翻訳", "문장 전체 번역", "Traducir la frase"),
+  translating: n("Translating…", "正在翻译……", "翻訳中…", "번역 중…", "Traduciendo…"),
+  guessTitle: n("Try guessing first?", "先猜猜看？", "まず推測してみる？", "먼저 추측해 볼까요?", "¿Intentas adivinar primero?"),
+  guessText: n("Tap the words you don't know, then guess what it means. Finishing a task without full translations earns +{n} 🪙.",
+    "点一下不认识的词，再猜猜整句的意思。不看整句翻译完成任务，可以多得 {n} 🪙。",
+    "知らない単語をタップして、意味を推測してみよう。文全体の翻訳を見ずにタスクを終えると +{n} 🪙。",
+    "모르는 단어를 탭하고 뜻을 추측해 보세요. 전체 번역 없이 과제를 끝내면 +{n} 🪙.",
+    "Toca las palabras que no sepas y adivina el sentido. Terminar una tarea sin traducir frases da +{n} 🪙."),
+  showAnyway: n("Show translation", "还是看翻译", "翻訳を見る", "번역 보기", "Ver traducción"),
+  illGuess: n("I'll guess", "我先猜", "推測してみる", "추측해 볼게요", "Adivino yo"),
+  bonus: n("🎯 +{n} 🪙 for finishing without full translations", "🎯 没看整句翻译就完成了，多得 {n} 🪙", "🎯 文の翻訳なしで達成：+{n} 🪙", "🎯 전체 번역 없이 완료: +{n} 🪙", "🎯 +{n} 🪙 por terminar sin traducir frases"),
+  localBadge: n("📍 Local expression", "📍 地道说法", "📍 ご当地の言い方", "📍 현지 표현", "📍 Expresión local"),
+  localTitle: n("A real local expression: tap for what it means", "地道的当地说法，点一下看解释", "本場の言い方：タップで説明", "현지에서 실제로 쓰는 표현: 탭해서 뜻 보기", "Una expresión local de verdad: toca para ver qué significa"),
+  signTap: n("Tap a word to look it up", "点一个词查意思", "単語をタップすると意味が出るよ", "단어를 탭하면 뜻이 나와요", "Toca una palabra para buscarla"),
+  // the vocabulary book (in the Notebook)
+  tabPhrases: n("📒 Phrases", "📒 好句子", "📒 フレーズ", "📒 표현", "📒 Frases"),
+  tabVocab: n("🔤 Vocabulary", "🔤 生词本", "🔤 単語帳", "🔤 단어장", "🔤 Vocabulario"),
+  vocabTotal: n("Words: {n}", "{n} 个词", "{n} 語", "{n}개 단어", "Palabras: {n}"),
+  vocabEmpty: n("Tap any word in a character's line, a menu or a sign, then add it here.", "点一下角色说的话、菜单或招牌里的任何词，就能把它加进来。", "キャラクターのセリフ、メニュー、看板の単語をタップして、ここに追加しよう。", "캐릭터의 말, 메뉴, 간판의 단어를 탭해서 여기에 추가하세요.", "Toca cualquier palabra de un personaje, un menú o un letrero y añádela aquí."),
+  review: n("▶ Review", "▶ 复习", "▶ 復習", "▶ 복습", "▶ Repasar"),
+  show: n("Show", "看答案", "答えを見る", "답 보기", "Ver"),
+  knew: n("✓ I knew it", "✓ 我会", "✓ 知ってた", "✓ 알았어요", "✓ La sabía"),
+  again: n("↻ Not yet", "↻ 还不会", "↻ まだ", "↻ 아직", "↻ Aún no"),
+  reviewDone: n("Done! You knew {known} of {seen}.", "复习完了！{seen} 个里你会 {known} 个。", "おしまい！{seen} 語中 {known} 語わかりました。", "끝! {seen}개 중 {known}개를 알았어요.", "¡Listo! Sabías {known} de {seen}."),
+  back: n("Back to the list", "回到列表", "一覧に戻る", "목록으로", "Volver a la lista"),
+  remove: n("Remove", "删除", "削除", "삭제", "Quitar"),
+  from: { npc: n("said by {who}", "{who}说的", "{who}のセリフ", "{who}의 말", "dicho por {who}"), menu: n("on the menu", "菜单上", "メニュー", "메뉴판", "en el menú"), sign: n("on a sign", "招牌上", "看板", "간판", "en un letrero"), receipt: n("on a receipt", "小票上", "レシート", "영수증", "en un recibo"), local: n("said by {who}", "{who}说的", "{who}のセリフ", "{who}의 말", "dicho por {who}") },
+};

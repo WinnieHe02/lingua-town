@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Lingua Town · 语言小镇</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-col">
+      <div class="hud-card">
+        <div class="hud-top">
+          <div id="hud-name" class="hud-name"></div>
+          <div class="hud-stats"><span id="hud-coins" class="coins"></span><span id="hud-home" class="hud-home"></span></div>
+        </div>
+        <div id="hud-badges" class="hud-badges"></div>
+      </div>
+      <div id="tasks" class="hud-card tasks">
+        <div class="tasks-head">
+          <span id="tasks-title"></span>
+          <button id="tasks-lost" class="icon-btn tasks-lost" type="button"></button>
+          <button id="tasks-toggle" class="icon-btn" aria-label="Toggle tasks">▾</button>
+        </div>
+        <div id="fw-card" class="fw-card hidden"></div>
+        <ul id="tasks-list"></ul>
+      </div>
+      <div id="town-goal" class="hud-card town-goal hidden"></div>
+      <div id="event-card" class="hud-card event-card hidden"></div>
+    </div>
+    <div class="hud-buttons">
+      <button id="hud-profile" class="btn-small"></button>
+      <button id="hud-wardrobe" class="btn-small"></button>
+      <button id="hud-bag" class="btn-small"></button>
+      <button id="hud-map" class="btn-small"></button>
+      <button id="hud-notebook" class="btn-small"></button>
+      <button id="hud-friends" class="btn-small"></button>
+      <button id="hud-cards" class="btn-small"></button>
+      <button id="hud-basket" class="btn-small hidden"></button>
+      <button id="hud-sound" class="btn-small">🔊</button>
+      <button id="hud-help" class="btn-small">❓</button>
+    </div>
+  </div>
+
+  <!-- Notebook: phrases you used well, grouped by place and what they're for -->
+  <div id="notebook" class="notebook hidden" role="dialog" aria-modal="true">
+    <div class="nb-card">
+      <div class="nb-head"><b id="nb-title"></b><span id="nb-total" class="nb-total"></span><button id="nb-close" class="icon-btn" aria-label="Close">✕</button></div>
+      <div class="nb-tabs" role="tablist">
+        <button id="nb-tab-phrases" class="nb-tab active" role="tab" type="button"></button>
+        <button id="nb-tab-vocab" class="nb-tab" role="tab" type="button"></button>
+        <button id="nb-tab-people" class="nb-tab" role="tab" type="button"></button>
+      </div>
+      <div id="nb-phrases" class="nb-body">
+        <aside id="nb-places" class="nb-places"></aside>
+        <section id="nb-entries" class="nb-entries"></section>
+      </div>
+      <div id="nb-vocab" class="nb-vocab hidden"></div>
+      <div id="nb-people" class="nb-people hidden"></div>
+    </div>
+  </div>
+
+  <!-- Bag: things characters handed you -->
+  <div id="bag" class="panel bag hidden">
+    <div class="panel-head"><span id="bag-title"></span><button id="bag-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <p id="bag-empty" class="muted bag-empty"></p>
+    <ul id="bag-list"></ul>
+  </div>
+
+  <!-- Closet: a little dressing room with the avatar, category tabs and an item grid -->
+  <div id="closet" class="closet hidden" role="dialog" aria-modal="true">
+    <div class="closet-card">
+      <div class="closet-room">
+        <div class="room-window"><i></i></div>
+        <div class="room-curtain left"></div><div class="room-curtain right"></div>
+        <div class="room-plant"><i></i></div>
+        <div class="room-floor"></div>
+        <div class="room-rug"></div>
+        <canvas id="closet-avatar" width="300" height="420"></canvas>
+        <button id="closet-prev" class="room-arrow left" aria-label="Turn">◀</button>
+        <button id="closet-next" class="room-arrow right" aria-label="Turn">▶</button>
+        <div id="closet-coins" class="closet-coins"></div>
+      </div>
+      <div class="closet-panel">
+        <div class="closet-head"><b id="closet-title"></b><button id="closet-close" class="icon-btn" aria-label="Close">✕</button></div>
+        <div id="closet-tabs" class="closet-tabs" role="tablist"></div>
+        <div id="closet-swatches" class="closet-swatches"></div>
+        <div id="closet-grid" class="closet-grid"></div>
+        <div id="closet-note" class="closet-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="town-news" class="town-news hidden" role="status"></div>
+
+  <!-- 🚇 the subway: the ticket machine, the ride, the area's title card (ui/subway.js) -->
+  <div id="subway" class="panel subway hidden" role="dialog">
+    <div class="panel-head"><span id="subway-title"></span><button id="subway-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <p id="subway-task" class="sw-task"></p>
+    <div id="subway-screen" class="sw-screen"></div>
+  </div>
+  <!-- 🎰 Kumomaru Hobby's gacha machines and the Ichiban Kuji board (ui/gacha.js) -->
+  <div id="gacha" class="panel gacha hidden" role="dialog">
+    <div class="panel-head"><span id="gacha-title"></span><button id="gacha-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <div id="gacha-tabs" class="nb-tabs"></div>
+    <p id="gacha-rules" class="gc-rules"></p>
+    <div id="gacha-body" class="gc-body-wrap"></div>
+  </div>
+  <!-- 🎫 Hoshimaru Ramen's meal-ticket machine (ui/ramen.js) -->
+  <div id="ramen-machine" class="panel ramen-machine hidden" role="dialog">
+    <div class="panel-head"><span id="ramen-title"></span><button id="ramen-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <p id="ramen-task" class="sw-task"></p>
+    <div id="ramen-screen" class="rm-screen"></div>
+    <div id="ramen-tickets"></div>
+  </div>
+  <div id="ride" class="ride hidden">
+    <canvas id="ride-canvas"></canvas>
+    <div id="ride-display" class="ride-display"></div>
+    <div id="ride-announce" class="ride-announce"></div>
+  </div>
+  <div id="area-title" class="area-title hidden"></div>
+
+  <!-- 🗺️ the town map (ui/townMap.js) -->
+  <div id="town-map" class="notebook hidden" role="dialog" aria-modal="true">
+    <div class="nb-card map-card">
+      <div class="nb-head"><b id="map-title"></b><span id="map-goal" class="nb-total"></span><button id="map-lost" class="btn-small" type="button"></button><button id="map-close" class="icon-btn" aria-label="Close">✕</button></div>
+      <div id="map-tabs" class="nb-tabs map-tabs"></div>
+      <div class="map-wrap"><canvas id="map-canvas"></canvas></div>
+      <p id="map-note" class="map-note"></p>
+    </div>
+  </div>
+
+  <!-- 🏅 a new badge, or someone else's (ui/badges.js) -->
+  <div id="badge-pop" class="overlay badge-overlay hidden">
+    <div id="badge-pop-body" class="card badge-pop"></div>
+  </div>
+  <div id="offline-banner" class="offline-banner hidden"></div>
+
+  <!-- Help -->
+  <!-- First Week: the offer on first login and the celebration at the end -->
+  <div id="fw-modal" class="overlay hidden">
+    <div id="fw-modal-body" class="card fw-modal"></div>
+  </div>
+
+  <!-- Friends, guides, recent co-op partners and your invite link -->
+  <div id="friends" class="notebook hidden" role="dialog" aria-modal="true">
+    <div class="nb-card fr-card">
+      <div class="nb-head"><b id="fr-title"></b><span class="nb-total"></span><button id="fr-close" class="icon-btn" aria-label="Close">✕</button></div>
+      <div id="fr-body" class="fr-body"></div>
+    </div>
+  </div>
+
+  <!-- Report a player -->
+  <div id="report" class="overlay hidden">
+    <form id="report-form" class="card report-card">
+      <h2 id="rp-title"></h2>
+      <p id="rp-intro" class="fw-intro"></p>
+      <div id="rp-reasons" class="rp-reasons"></div>
+      <textarea id="rp-note" maxlength="500" rows="3"></textarea>
+      <label class="rp-check"><input type="checkbox" id="rp-block" checked> <span id="rp-block-label"></span></label>
+      <div class="fw-actions">
+        <button type="submit" id="rp-send" class="btn-primary"></button>
+        <button type="button" id="rp-cancel" class="btn-small"></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Community guidelines, shown before your first message to other players -->
+  <div id="guidelines" class="overlay hidden">
+    <div class="card">
+      <h2 id="gl-title"></h2>
+      <ul id="gl-list" class="gl-list"></ul>
+      <div class="fw-actions">
+        <button id="gl-accept" class="btn-primary"></button>
+        <button id="gl-cancel" class="btn-small"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A culture card about a town event -->
+  <div id="ev-modal" class="overlay hidden">
+    <div id="ev-modal-body" class="card fw-modal culture-card"></div>
+  </div>
+
+  <!-- Research consent, the confidence survey, the age question, claiming an old player -->
+  <div id="rs-modal" class="overlay hidden">
+    <form id="rs-body" class="card rs-card"></form>
+  </div>
+
+  <!-- Sound settings -->
+  <div id="sound-panel" class="sound-panel hidden">
+    <div class="sound-head"><b id="snd-title"></b><button id="snd-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <label class="snd-row"><span id="snd-music-label"></span><input id="snd-music" type="range" min="0" max="100"></label>
+    <label class="snd-row"><span id="snd-ambience-label"></span><input id="snd-ambience" type="range" min="0" max="100"></label>
+    <label class="snd-row"><span id="snd-voices-label"></span><input id="snd-voices" type="range" min="0" max="100"></label>
+    <label class="snd-row snd-check"><span id="snd-queue-label"></span><input id="snd-queue" type="checkbox"></label>
+    <button id="snd-mute" class="btn-small snd-mute"></button>
+    <p id="snd-note" class="fr-note"></p>
+  </div>
+
+  <div id="help" class="overlay hidden">
+    <div class="card help-card">
+      <button id="help-close" class="icon-btn pc-close" aria-label="Close">✕</button>
+      <h2 id="help-title"></h2>
+      <ul id="help-list"></ul>
+    </div>
+  </div>
+
+  <!-- Proximity chat -->
+  <div id="chat-box" class="chat-box hidden">
+    <div class="chat-status"><span id="chat-nearby"></span><span id="chat-partner" class="chat-partner"></span></div>
+    <div id="chat-messages" class="chat-messages"></div>
+    <input id="chat-input-town" maxlength="200" autocomplete="off">
+  </div>
+
+  <!-- Another player's card (click their avatar) -->
+  <div id="player-card" class="player-card hidden">
+    <button id="pc-close" class="icon-btn pc-close" aria-label="Close">✕</button>
+    <div id="pc-name" class="pc-name"></div>
+    <div id="pc-badges" class="hud-badges"></div>
+    <div id="pc-home" class="pc-home"></div>
+    <div id="pc-partner" class="pc-partner"></div>
+    <div id="pc-guide" class="pc-partner"></div>
+    <button id="pc-chat" class="btn-primary pc-chat"></button>
+    <div class="pc-actions">
+      <button id="pc-coop" class="btn-small"></button>
+      <button id="pc-trade" class="btn-small"></button>
+      <button id="pc-trade-goods" class="btn-small"></button>
+      <button id="pc-friend" class="btn-small"></button>
+      <button id="pc-thank" class="btn-small hidden"></button>
+    </div>
+    <div class="pc-actions">
+      <button id="pc-mute" class="btn-small"></button>
+      <button id="pc-block" class="btn-small danger"></button>
+      <button id="pc-report" class="btn-small danger"></button>
+    </div>
+  </div>
+
+  <!-- A direct chat with one other player -->
+  <!-- 🃏 photocards: the binder, a card shown big, and trades (ui/photocards.js, ui/trade.js) -->
+  <div id="binder" class="panel binder hidden">
+    <div class="panel-head"><span id="binder-title"></span><button id="binder-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <div id="binder-tabs" class="nb-tabs"></div>
+    <div class="panel-body"><p id="binder-count" class="muted"></p><div id="binder-grid" class="binder-grid"></div></div>
+  </div>
+  <div id="card-reveal" class="card-reveal hidden"></div>
+  <!-- 🏪 Dalbit 24: a shelf, your basket, or the hot water & microwave (ui/kmart.js) -->
+  <div id="kmart" class="panel kmart hidden">
+    <div class="panel-head"><span id="kmart-title"></span><button id="kmart-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <div id="kmart-body" class="panel-body kmart-body"></div>
+  </div>
+  <div id="trade-invite" class="tip-card trade-invite hidden">
+    <p id="trade-invite-text"></p>
+    <div class="trade-actions"><button id="trade-accept" class="btn-primary"></button><button id="trade-decline" class="btn-small"></button></div>
+  </div>
+  <div id="trade" class="panel trade hidden" role="dialog">
+    <div class="panel-head"><span id="trade-title"></span><button id="trade-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <div class="panel-body trade-body">
+      <div class="trade-offers">
+        <div><div id="trade-mine-label" class="trade-label"></div><div id="trade-mine" class="trade-row"></div></div>
+        <div><div id="trade-theirs-label" class="trade-label"></div><div id="trade-theirs" class="trade-row"></div></div>
+      </div>
+      <div id="trade-cards-label" class="trade-label"></div>
+      <div id="trade-cards" class="trade-row trade-pick"></div>
+      <div id="trade-log" class="dm-log trade-log"></div>
+      <div id="trade-status" class="trade-status"></div>
+    </div>
+    <div class="panel-foot">
+      <div id="trade-chips" class="trade-chips hidden"></div>
+      <div class="chat-row"><input id="trade-input" maxlength="200" autocomplete="off"><button id="trade-send" class="btn-send" type="button">➤</button></div>
+      <div class="trade-actions"><button id="trade-confirm" class="btn-primary" type="button"></button><button id="trade-cancel" class="btn-small" type="button"></button></div>
+    </div>
+  </div>
+
+  <div id="dm" class="panel dm hidden" role="dialog" aria-labelledby="dm-title">
+    <div class="panel-head">
+      <div class="dm-head"><span id="dm-title"></span><span id="dm-sub" class="dm-sub"></span></div>
+      <button id="dm-close" class="icon-btn dm-close" type="button"></button>
+    </div>
+    <div id="dm-log" class="panel-body dm-log"></div>
+    <div id="dm-ended" class="dm-ended hidden"></div>
+    <div id="dm-foot" class="panel-foot">
+      <div class="chat-row">
+        <input id="dm-input" maxlength="200" autocomplete="off">
+        <button id="dm-send" class="btn-send" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Co-op invite -->
+  <div id="invite-card" class="player-card invite-card hidden">
+    <div id="invite-text" class="pc-name"></div>
+    <div class="pc-actions">
+      <button id="invite-accept" class="btn-small accept"></button>
+      <button id="invite-decline" class="btn-small"></button>
+    </div>
+  </div>
+
+  <!-- Co-op panel -->
+  <div id="coop" class="panel coop hidden">
+    <div class="panel-head">
+      <span id="coop-title"></span>
+      <button id="coop-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="coop-lang"><span id="coop-lang"></span><span id="coop-partner" class="muted"></span></div>
+      <div id="coop-task" class="goal-box"></div>
+      <div class="coop-card"><div id="coop-card-title" class="coop-card-title"></div><ul id="coop-card-lines"></ul></div>
+      <div id="coop-answer" class="coop-answer"></div>
+      <div id="coop-log" class="chat-log"></div>
+    </div>
+    <div id="coop-foot" class="panel-foot">
+      <div class="chat-row">
+        <input id="coop-input" maxlength="200" autocomplete="off">
+        <button id="coop-send" class="btn-send" type="button"></button>
+      </div>
+      <button id="coop-leave" class="btn-small coop-leave"></button>
+    </div>
+  </div>
+  <div id="kicked" class="overlay hidden"><div class="card"><p id="kicked-text"></p></div></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="controls-hint" class="hidden"></div>
+
+  <!-- Conversation scene: the place, the character large in the middle, the chat below -->
+  <div id="dialogue" class="scene hidden">
+    <div id="scene-stage" class="scene-stage">
+      <canvas id="scene-back"></canvas>
+      <canvas id="scene-npc" class="scene-npc"></canvas>
+      <canvas id="scene-front"></canvas>
+      <div id="scene-plate" class="scene-plate"></div>
+      <div id="npc-speech" class="npc-speech hidden">
+        <div id="npc-speech-text"></div>
+        <div id="npc-speech-typing" class="speech-typing hidden"><span></span><span></span><span></span></div>
+        <button id="culture-btn" class="culture-btn hidden" type="button"></button>
+      </div>
+      <div class="scene-left">
+        <div id="goal-slot"></div>
+        <div id="scene-board" class="scene-board hidden"><div id="board-title" class="board-title"></div><ul id="board-list"></ul></div>
+      </div>
+      <button id="dialogue-close" class="scene-close" aria-label="Close">✕</button>
+    </div>
+    <div class="scene-panel">
+      <div id="dialogue-body" class="scene-log"></div>
+      <div id="dialogue-foot" class="scene-foot hidden">
+        <canvas id="me-portrait" class="me-portrait" width="96" height="96"></canvas>
+        <button id="chat-hint" class="btn-hint" type="button"></button>
+        <button id="chat-mic" class="btn-mic hidden" type="button" aria-pressed="false">🎤</button>
+        <input id="chat-input" maxlength="300" autocomplete="off">
+        <button id="chat-send" class="btn-send" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding -->
+  <div id="onboarding" class="overlay hidden">
+    <form id="onboarding-form" class="card">
+      <h1>Lingua Town <span class="sub">语言小镇</span></h1>
+      <div id="ob-tabs" class="ob-tabs hidden" role="tablist">
+        <button id="ob-tab-profile" class="nb-tab active" type="button" role="tab"></button>
+        <button id="ob-tab-badges" class="nb-tab" type="button" role="tab"></button>
+        <button id="ob-closet" class="btn-small ob-closet" type="button"></button>
+      </div>
+      <div id="ob-badges" class="ob-badges hidden"></div>
+      <p id="ob-intro" class="muted"></p>
+
+      <div id="ob-profile-fields">
+        <label id="ob-name-label" for="ob-name"></label>
+        <input id="ob-name" maxlength="20" autocomplete="off">
+
+        <label id="ob-native-label"></label>
+        <div class="choices" id="ob-native"></div>
+
+        <label id="ob-target-label"></label>
+        <div class="choices" id="ob-target"></div>
+
+        <label id="ob-level-label"></label>
+        <div class="choices" id="ob-level"></div>
+
+        <label id="ob-color-label"></label>
+        <div class="swatches" id="ob-color"></div>
+      </div>
+
+      <!-- Username and password: for signing up and logging in (no email) -->
+      <div id="ob-account-fields">
+        <label id="ob-username-label" for="ob-username"></label>
+        <input id="ob-username" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <label id="ob-password-label" for="ob-password"></label>
+        <input id="ob-password" type="password" maxlength="200" autocomplete="current-password">
+        <p id="ob-account-note" class="muted small"></p>
+      </div>
+
+      <!-- When editing your profile: who you're signed in as, research participation -->
+      <div id="ob-interests" class="ob-interests hidden"></div>
+      <div id="ob-account-info" class="ob-account-info hidden"></div>
+
+      <p id="ob-error" class="error"></p>
+      <button type="submit" id="ob-submit" class="btn-primary"></button>
+      <p class="ob-switch"><button type="button" id="ob-mode" class="link-btn"></button></p>
+    </form>
+  </div>
+
+  <script src="/vendor/phaser.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
