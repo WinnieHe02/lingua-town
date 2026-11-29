@@ -23,8 +23,8 @@ const sample = (arr, n) => shuffle(arr).slice(0, n);
 // Each round() returns text in the round's language L (cards, question, options), plus the
 // instructions in each player's NATIVE language so they always understand what to do.
 
-const MONEY = { en: x => `$${x}`, zh: x => `${x}元`, ja: x => `¥${x.toLocaleString("en")}`, ko: x => `${x.toLocaleString("en")}원`, es: x => `${x} €` };
-// Wrong answers for the picnic total are this far apart, in each currency.
+const MONEY = new Proxy({}, { get: () => x => "$" + (Number.isInteger(x) ? x : x.toFixed(2)) }); // US dollars for everyone (the town is in Los Angeles)
+// Wrong answers for the picnic total are this far apart (US dollars: the town is in Los Angeles).
 const MONEY_STEP = { en: 2, zh: 10, ja: 100, ko: 1000, es: 2 };
 // A text in every language: n(en, zh, ja, ko, es).
 const n = (en, zh, ja, ko, es) => ({ en, zh, ja, ko, es });
@@ -43,12 +43,12 @@ const SCENARIOS = {
         { name: n("fruit cup", "水果杯", "フルーツカップ", "과일컵", "vaso de fruta"), price: n(5, 26, 400, 4000, 4) },
       ];
       const list = sample(menu, 3).map(m => ({ ...m, qty: 1 + Math.floor(Math.random() * 3) }));
-      const total = list.reduce((sum, m) => sum + m.qty * m.price[L], 0);
-      const step = MONEY_STEP[L];
+      const total = list.reduce((sum, m) => sum + m.qty * m.price.en, 0);
+      const step = MONEY_STEP.en; // (US dollars for everyone)
       const options = shuffle([...new Set([total, total + step, total - step, total + 2 * step, total + 3 * step].filter(x => x > 0))].slice(0, 4));
       return {
         askerCard: { title: n("Shopping list", "购物清单", "買い物リスト", "장보기 목록", "Lista de la compra")[L], lines: list.map(m => `${m.qty} × ${m.name[L]}`) },
-        helperCard: { title: n("Price board", "价目表", "値段表", "가격표", "Lista de precios")[L], lines: menu.map(m => `${m.name[L]} — ${MONEY[L](m.price[L])}`) },
+        helperCard: { title: n("Price board", "价目表", "値段表", "가격표", "Lista de precios")[L], lines: menu.map(m => `${m.name[L]} — ${MONEY[L](m.price.en)}`) },
         question: n("How much is everything on your list in total?", "清单上的东西一共多少钱？", "リストのものは全部でいくら？", "목록에 있는 것 전부 얼마예요?", "¿Cuánto cuesta todo lo de tu lista en total?")[L],
         options: options.map(MONEY[L]),
         answer: options.indexOf(total),

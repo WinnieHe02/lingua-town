@@ -146,7 +146,7 @@ A private/incognito window or a second browser works as well. Use `?slot=3`, `?s
 
 | Command | What it checks |
 |---|---|
-| `node scripts/check-layout.mjs [littletokyo\|ktown] [--svg out.svg]` | Nothing in a district hides a machine, the station, the shrine or the bench; no sign or name tag covers anything (in every target language). `--svg` draws what it checked. |
+| `node scripts/check-layout.mjs [littletokyo\|ktown\|main] [--svg out.svg]` | Nothing hides a machine, the station, the shrine, the billboard or the bench; no sign or name tag covers anything (in every target language). `main` also checks the town's houses and trees. `--svg` draws what it checked. |
 | `node scripts/check-paths.mjs [littletokyo\|ktown]` | Every door, interior, character (within talking range), machine and shopfront can be walked to from where you arrive. |
 | `node scripts/check-task-mix.mjs` | Simulates 3,000 task lists per kind of player: the share of main-town / home-district / other-district tasks, and never more than one Explore task. |
 | `node scripts/check-gacha.mjs` | Every gacha machine's odds add up to 100 with one rare item; 100,000 simulated turns per machine match the printed odds; the kuji box; the 10-a-day limits; days follow the player's time zone. |
@@ -338,6 +338,23 @@ after the course.
   connection drops or a block happens, the panel says the chat has ended and the message box goes away (a blocked
   person is only told the other one left). Same rules as town chat: 18+, guidelines accepted, rate limited, and the
   lines are kept with the rest of what you heard so a report can include them.
+
+### Where the game is set: Los Angeles (`setting` in `places/`, `shared/places.js` → `settingOf`)
+- **The setting never follows the language you're learning.** The whole town is in Los Angeles, USA: the main
+  town (Riverside, near downtown), K-Town (LA's Koreatown) and Little Tokyo (LA's Little Tokyo). Every place config
+  says where it really is and what its local culture is (`setting: { where, culture, menuLang }`), e.g. the taco truck
+  is a Mexican-owned truck from Guadalajara parked in LA; Hoshimaru Ramen keeps Japanese ramen-shop customs.
+- **Characters** get the setting as fixed facts: they speak your target language because the game lets everyone
+  understand them, but they're still in LA and never claim to be in another country (`server/prompts.js`).
+- **🌏 Culture tips and event cards** explain the culture of the place you're at, compared with your home culture,
+  never the customs of a country that speaks your target language.
+- **Money:** prices are in US dollars everywhere (menus, price lists, receipts, Dalbit 24's till, the co-op picnic,
+  signs: `shared/money.js`). The game's coins 🪙, Little Tokyo's 100-yen gacha coins and the coin-priced ramen
+  tickets are game items and stay as they are.
+- **Original names:** menus show each dish in the language the place really writes it in (`menuLang`: Spanish at
+  the taco truck, Japanese at the ramen counter, English at American places), with your target language's reading
+  underneath; both are tappable. A sign can do the same (`original` + `originalLang`: the taco truck's chalkboard).
+- The AI playtester's judge flags any character line that puts a place in another country, city or currency.
 
 ### Places (`places/`, `shared/places.js`, `server/places.js`)
 - Every place is one config file in `places/<id>.js`: its building, interior and conversation art (by key), characters
@@ -742,6 +759,10 @@ step is skipped.
   gives you a flat number (201, 301, 401…) and shows it to other players.
 
 ### The town's layout (`shared/world.js`, `shared/townText.js`)
+- **Trees** come from a fixed list (`shared/townTrees.js`, a seeded random number, the same in every browser); any
+  tree whose canopy would overlap a building, a house, the billboard or a sign on screen is left out, so no tree
+  stands in a wall. The Lantern Fox Patrol **billboard** stands at the north edge of the Town Square, facing Main
+  Street. `node scripts/check-layout.mjs main` checks the whole main town (geometry in `shared/screenGeom.js`).
 
 ```
    T T T T T T T T T T T T T T T | G | T T T T T T T T T T T T T

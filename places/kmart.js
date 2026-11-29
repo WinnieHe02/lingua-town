@@ -59,6 +59,8 @@ const ITEMS = [
 export default {
   id: "kmart",
   district: "ktown",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Dalbit 24, a Korean convenience store (편의점) in Koreatown, Los Angeles, USA", culture: "a Korean-style convenience store in LA: you take things off the shelves yourself, 1+1 deals, bags cost extra, hot water and a microwave for cup ramyeon, a window counter to eat at; prices in US dollars", menuLang: "ko" },
   name: n("Dalbit 24 convenience store", "月光24便利店", "タルビッ24（コンビニ）", "달빛24 편의점", "Tienda Dalbit 24"),
   groups: ["shop", "!all"],
   building: {
@@ -243,13 +245,13 @@ export default {
         "韓国のコンビニはセールのシールだらけ：1+1（1つ買うと1つ無料）や2+1。商品は自分で棚から取る。1+1の商品を1つしか持ってこないと、店員がよく「하나 더 가져오세요」（もう1つどうぞ）と言う。アメリカでは「BOGO」、中国では买一送一、スペインでは2x1。",
         "한국 편의점에는 행사 스티커가 가득해요: 1+1, 2+1. 물건은 직접 진열대에서 가져오고, 1+1 상품을 하나만 가져오면 직원이 \"하나 더 가져오세요\"라고 자주 말해요. 미국에서는 \"BOGO\", 중국에서는 买一送一, 스페인에서는 2x1이라고 해요.",
         "Las tiendas de conveniencia coreanas están llenas de pegatinas: 1+1 (compra uno y llévate otro gratis) y 2+1. Coges las cosas tú mismo del estante; si llevas solo uno de un producto 1+1, el dependiente suele decir «하나 더 가져오세요» (coja otro). En EE. UU. es «BOGO», en China 买一送一 y en España 2x1.") },
-    { id: "kmart-bags",
+    { id: "kmart-bags", reviewed: false,
       title: n("Bags cost extra", "袋子要另外付钱", "袋は有料", "봉투는 유료예요", "La bolsa se paga"),
-      text: n("Bags at a Korean convenience store aren't free: the clerk asks \"봉투 필요하세요?\" and a bag costs a little extra (often around 100원 or more), so many people bring their own or carry things in their hands. Many US cities charge for bags too, and Japan has since 2020.",
-        "韩国便利店的袋子不是免费的：店员会问\"봉투 필요하세요?\"，袋子要另外付一点钱（常见100韩元左右或更多），所以很多人自己带袋子或者直接拿着走。美国很多城市也收费，日本从2020年开始收费。",
-        "韓国のコンビニの袋は無料ではない。店員が「봉투 필요하세요?」と聞き、袋は少し追加料金（よく100ウォン前後かそれ以上）。だからマイバッグを持ってきたり、手で持って帰る人も多い。アメリカの多くの都市でも有料で、日本も2020年から有料。",
-        "한국 편의점 봉투는 공짜가 아니에요. 직원이 \"봉투 필요하세요?\"라고 묻고, 봉투값을 조금 더 내요(보통 100원 정도나 그 이상). 그래서 장바구니를 가져오거나 그냥 손에 들고 가는 사람이 많아요. 미국의 많은 도시도 유료이고, 일본도 2020년부터 유료예요.",
-        "En las tiendas de conveniencia coreanas la bolsa no es gratis: el dependiente pregunta «봉투 필요하세요?» y cuesta un poco más (a menudo unos 100 wones o más), así que mucha gente lleva la suya o se lo lleva en la mano. En muchas ciudades de EE. UU. también se cobra, y en Japón desde 2020.") },
+      text: n("In Korea, convenience-store bags aren't free: the clerk asks \"봉투 필요하세요?\" and a bag costs a little extra, so many people bring their own. Dalbit 24 in LA's Koreatown asks the same question, and here in Los Angeles a bag costs a few cents too (California charges for bags).",
+        "在韩国，便利店的袋子不是免费的：店员会问\"봉투 필요하세요?\"，袋子要另外付一点钱，所以很多人自己带袋子。洛杉矶韩国城的月光24也会这么问，而且在洛杉矶袋子也要几美分（加州的袋子都收费）。",
+        "韓国のコンビニでは袋は無料ではありません。店員が「봉투 필요하세요?」と聞き、袋は少し追加料金なので、マイバッグを持ってくる人が多いです。ロサンゼルスのコリアタウンにあるタルビッ24でも同じように聞かれ、ここロサンゼルスでも袋は数セントかかります（カリフォルニアでは袋が有料）。",
+        "한국 편의점 봉투는 공짜가 아니에요. 직원이 \"봉투 필요하세요?\"라고 묻고 봉투값을 조금 더 내서, 장바구니를 가져오는 사람이 많아요. LA 코리아타운의 달빛24도 똑같이 묻고, 여기 로스앤젤레스에서도 봉투는 몇 센트 받아요 (캘리포니아는 봉투가 유료예요).",
+        "En Corea, las bolsas de las tiendas de conveniencia no son gratis: el dependiente pregunta «봉투 필요하세요?» y cuesta un poco más, así que mucha gente lleva la suya. En Dalbit 24, en el Koreatown de Los Ángeles, te preguntan lo mismo, y aquí en Los Ángeles la bolsa también cuesta unos centavos (en California se cobran).") },
     { id: "kmart-ramyeon",
       title: n("Ramyeon at the window", "在窗边吃拉面", "窓際でラーメン", "창가에서 라면 먹기", "Ramyeon junto a la ventana"),
       text: n("Korean convenience stores have a hot-water dispenser and a microwave for customers. Peel the lid back halfway, fill the cup to the line inside, wait about three minutes, and eat standing at the window counter: students do it all the time. In Japan the clerk asks \"温めますか？\" and heats your bento for you; in Korea you usually heat it yourself.",

@@ -7,6 +7,8 @@
 //   signLang  signs and shop names show this language (with the player's target language next to it,
 //             unless they're learning it: then only this language, for full immersion)
 //   speaking  rules for every character here, by the player's target language ("default" for the rest)
+//   setting   where it really is (fixed, whatever language the player learns); a place can be more specific
+//             (places/<id>.js → setting). The whole town is in Los Angeles, USA: prices in US dollars.
 import { LT_AREA, LT_PAVED } from "../shared/littletokyo.js";
 import { n } from "./_kit.js";
 
@@ -14,10 +16,12 @@ export const DISTRICTS = {
   main: {
     id: "main",
     name: n("Riverside", "河畔镇", "リバーサイド", "리버사이드", "Riverside"),
+    setting: { where: "Riverside, a neighbourhood near downtown Los Angeles, California, USA", culture: "American: English signs, prices in US dollars (sales tax added at the till), tipping at sit-down restaurants and a tip jar at many counters, friendly small talk with staff", menuLang: "en" },
   },
   ktown: {
     id: "ktown",
     name: n("K-Town", "韩国城", "コリアタウン", "코리아타운", "Barrio coreano"),
+    setting: { where: "Koreatown (K-Town), Los Angeles, USA", culture: "a Korean-American neighbourhood: Korean and English signs, Korean shops and food, prices in US dollars", menuLang: "ko" },
     // (950 deep: room between Seoul Street and the gateway, so nothing crowds the gate on screen)
     area: { x: 860, y: -950, w: 700, h: 950 },
     gate: { x: 1190, y: 0 },
@@ -33,6 +37,7 @@ export const DISTRICTS = {
   littletokyo: {
     id: "littletokyo",
     name: n("Little Tokyo", "小东京", "リトルトーキョー", "리틀 도쿄", "Pequeño Tokio"),
+    setting: { where: "Little Tokyo, the historic Japanese-American neighbourhood of Los Angeles, USA", culture: "a Japanese-American shopping street: Japanese and English signs, Japanese shops and food, prices in US dollars", menuLang: "ja" },
     // far off the east edge of the town map, so you can't see the main town from it (or it from the town)
     // a long, narrow shopping street from the station to the shrine (the layout: shared/littletokyo.js)
     area: LT_AREA,

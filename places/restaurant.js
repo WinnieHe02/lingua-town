@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "restaurant",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "the Golden Bowl, a Chinese-American family restaurant in Los Angeles, USA", culture: "American sit-down restaurant customs: wait to be seated, a server takes your order at the table, free refills on soda and iced tea, you ask for the check, a 15–20% tip is expected, splitting the bill is common", menuLang: "en" },
   name: n("Restaurant", "餐厅", "レストラン", "식당", "Restaurante"),
   groups: ["food", "shop"],
   building: {
@@ -152,7 +154,7 @@ export default {
       id: "restaurant-split",
       level: 3,
       goal: n("You ate with a friend who stepped outside. Ask for the bill and split it: {split}.", "你和朋友一起吃饭，朋友出去了。请服务员结账，并{split}。", "友だちと食事をしたけれど、友だちは外に出ている。お会計を頼んで、こう払おう：{split}。", "친구랑 밥을 먹었는데 친구가 잠깐 나갔어요. 계산서를 달라고 하고 이렇게 내기: {split}.", "Comiste con un amigo que ha salido un momento. Pide la cuenta y pagad así: {split}."),
-      hidden: "The customer finished dinner with a friend (the friend has stepped outside). Bill: beef noodle soup, dumplings, two lemonades, total $42 / 236元. They want to: {split}. Handle it like a real waiter: ask how they want to pay, do the maths, clarify card or cash. The task is complete once the split is agreed and they know what they owe.",
+      hidden: "The customer finished dinner with a friend (the friend has stepped outside). Bill: beef noodle soup, dumplings, two lemonades, total $42. They want to: {split}. Handle it like a real waiter: ask how they want to pay, do the maths, clarify card or cash. The task is complete once the split is agreed and they know what they owe.",
       opening: "[A customer at a table raises a hand to get your attention. Their plates are empty.]",
       vars: {
         split: [

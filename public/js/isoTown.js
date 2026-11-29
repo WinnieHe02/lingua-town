@@ -12,6 +12,7 @@ import {
   buildColliders, counterOf, doorOf, outdoorSolids,
 } from "/shared/world.js";
 import { TOWN_TEXT, OPEN } from "/shared/townText.js";
+import { townTrees } from "/shared/townTrees.js";
 import {
   K, iso, isoDepth, P, poly, flat, box, longBox, pieces, shade, label, num, WALL, BACK_H, cylinder,
 } from "./isoKit.js";
@@ -340,7 +341,7 @@ function drawBuilding(scene, b) {
   const { target = "en" } = scene.profile || {};
   const nameLine = signLine({ text: b.name, bilingual: true }, target, b.id); // e.g. "봄 레코드 · Bom Records" in K-Town
   const shown = signLines({ text: b.name, bilingual: true }, target, b.id).replace("\n", "\n   "); // (long ones on two lines)
-  readable(scene, label(scene, b.x + b.w / 2, b.y + WALL, BACK_H + 34, `${b.sign} ${shown}`, st.trim, backDepth + 2, 15).setAlign("center"), { ...b.name, [target]: nameLine });
+  readable(scene, label(scene, b.x + b.w / 2, b.y + WALL, b.labelZ ?? BACK_H + 34, `${b.sign} ${shown}`, st.trim, backDepth + 2, 15).setAlign("center"), { ...b.name, [target]: nameLine });
 }
 
 // ---------------------------------------------------------------- houses, gateways, the bus stop, the fountain
@@ -1026,16 +1027,8 @@ export function drawTown(scene) {
     scene.tweens.add({ targets: duck, x: duck.x + 30, duration: 4000 + dx * 20, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
   }
 
-  // trees: the park corners, the residential gardens, and only the outer border elsewhere
-  const rnd = new Phaser.Math.RandomDataGenerator(["trees"]);
-  const tree = (x, y, kind) => solid(kind || (rnd.frac() < 0.3 ? "blossom" : "tree"), x, y, 22, 16);
-  for (const [x, y] of [[PARK.x + 150, PARK.y + 180], [PARK.x + PARK.w - 130, PARK.y + 190], [PARK.x + 160, PARK.y + PARK.h - 170], [PARK.x + PARK.w - 140, PARK.y + PARK.h - 160]]) tree(x, y);
-  for (const [x, y] of [[250, 860], [470, 860], [230, 1060], [600, 1250], [40, 1060]]) tree(x, y);
-  const lot = DRIVE_THRU?.drive.lot;
-  for (let x = 1320; x < WORLD.width; x += 110) for (const y of [1370, 1480]) if (!lot || x < lot.x - 30 || x > lot.x + lot.w + 20) tree(x + rnd.between(-20, 20), y + rnd.between(-20, 20));
-  for (const [x, y] of [[-120, 300], [-160, 900], [-110, 1400], [WORLD.width + 140, 900], [WORLD.width + 120, 1300], [400, WORLD.height + 90], [900, WORLD.height + 120], [1600, WORLD.height + 100], [2200, WORLD.height + 120]]) place(scene, rnd.frac() < 0.3 ? "blossom" : "tree", x, y);
-  for (let x = 40; x < WORLD.width; x += 120) if (Math.abs(x - (STATION_ROAD.x + 50)) > 110) place(scene, rnd.frac() < 0.25 ? "blossom" : "tree", x + rnd.between(-20, 20), 30 + rnd.between(0, 30));
-  for (let x = 40; x < STATION_ROAD.x - 60; x += 110) place(scene, rnd.frac() < 0.3 ? "blossom" : "tree", x, MAPLE_LANE.y + MAPLE_LANE.h + 30 + rnd.between(0, 20));
+  // trees: a fixed list that never overlaps a wall, a house, the billboard or a sign (shared/townTrees.js)
+  for (const t of townTrees()) t.solid ? solid(t.kind, t.x, t.y, 22, 16) : place(scene, t.kind, t.x, t.y);
 
   drawSigns(scene, t => !t.place || !lazyDistrict(t.place));
   return solids;
@@ -1050,7 +1043,7 @@ function drawSigns(scene, which) {
     const line = signLine(t, target); // K-Town: Korean, with the target language next to it (unless you're learning Korean)
     const obj = label(scene, t.x, t.y, t.z, signLines(t, target), bg, isoDepth(t.x + 30, t.y + 30 + (t.lift || 0)) + 1, size).setAlign("center"); // (`lift`: drawn later, e.g. over the roof of the shop it stands on) // (long bilingual signs on two lines)
     if (t.kind === "neon") obj.setColor(t.color || "#ff6ec7").setShadow(0, 0, t.color || "#ff6ec7", 10, true, true);
-    readable(scene, obj, t.bilingual ? { ...t.text, [target]: line } : t.text, t.mission);
+    readable(scene, obj, t.original ? { ...t.text, original: t.original, originalLang: t.originalLang } : t.bilingual ? { ...t.text, [target]: line } : t.text, t.mission);
   }
 }
 

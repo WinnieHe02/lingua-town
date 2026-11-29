@@ -1,7 +1,7 @@
 // Dalbit 24, the Korean convenience store (server/kmart.js): take things off the shelves into your
 // basket (🧺), pay at the till by talking to the clerk, then pour hot water on your cup ramyeon (or
 // microwave a lunchbox) in the corner and eat at the window counter. Leaving the store with an
-// unpaid basket puts everything back. Prices are in the currency of the language you're learning.
+// unpaid basket puts everything back. Prices are in US dollars (Koreatown, Los Angeles).
 import { request, socket } from "../net.js";
 import { loc } from "../i18n.js";
 import { showToast, onState, renderState } from "./hud.js";
@@ -24,7 +24,7 @@ const readyShown = new Set();
 const keyHint = () => (isTouch() ? "" : " (E)");
 const dist = (p, s) => Math.hypot(p.x - s.x, p.y - s.y);
 const inStore = p => p && placeOf(p.x, p.y).id === "kmart";
-const priceOf = id => consumableById(id)?.prices?.[profile.target];
+const priceOf = id => consumableById(id)?.prices?.en; // (US dollars: Koreatown, Los Angeles)
 const m = v => money(v, profile.target);
 
 function nearShelf(p) {
@@ -102,7 +102,7 @@ function render() {
       const counts = {};
       basket.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
       for (const [id, n] of Object.entries(counts)) if (consumableById(id)?.promo === "1+1" && n % 2) body.appendChild(el("p", "km-note", mt("oddDeal", { item: loc(consumableById(id).name) })));
-      body.appendChild(el("p", "km-total", mt("subtotal", { total: m(subtotal()), bag: m(STORE.bag.prices[profile.target]) })));
+      body.appendChild(el("p", "km-total", mt("subtotal", { total: m(subtotal()), bag: m(STORE.bag.prices.en) })));
       body.appendChild(el("p", "muted", mt("basketHint")));
     }
   }

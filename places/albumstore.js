@@ -23,6 +23,8 @@ const coins = c => p(...Array(5).fill(`🪙 ${c}`));
 export default {
   id: "albumstore",
   district: "ktown",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Bom Records, a K-pop album store in Koreatown, Los Angeles, USA", culture: "Korean-American fan culture in LA: random photocards in albums, fan-signs, fans trading photocards; prices in US dollars", menuLang: "ko" },
   name: n("Bom Records", "Bom唱片店", "ボム・レコード", "봄 레코드", "Bom Records"),
   groups: ["shop", "!all"],
   building: {

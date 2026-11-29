@@ -21,6 +21,8 @@ const LOT = { x: 1330, y: 1322, w: 560, h: 232 };
 export default {
   id: "drivethru",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Maple Drive Coffee, a drive-through coffee chain in Los Angeles, USA", culture: "American drive-through customs: order at the speaker box, pay and pick up at the window, quick and polite, prices in US dollars", menuLang: "en" },
   name: n("Maple Drive Coffee", "枫叶车道咖啡", "メープル・ドライブ・コーヒー", "메이플 드라이브 커피", "Maple Drive Coffee"),
   groups: ["shop"],
   // the whole lot counts as this place (for sounds, research and "where am I")
@@ -224,9 +226,9 @@ export default {
         "Pides por el altavoz junto al panel del menú y luego avanzas a la ventanilla para pagar y recoger. El altavoz a veces se oye mal: decir \"Sorry, could you repeat that?\" es totalmente normal. Nadie pregunta \"¿para tomar aquí o para llevar?\": todo es para llevar.") },
   ],
   signs: [
-    { kind: "board", x: 1800, y: 1440, z: 74, text: n("MENU · Drip coffee $2.75", "菜单 · 滴滤咖啡 15元", "メニュー・ドリップ ¥300", "메뉴 · 드립 커피 3,500원", "MENÚ · Café de filtro 1,80 €") },
-    { kind: "sign", x: 1872, y: 1470, z: 52, text: n("Drive-thru → Order here", "得来速 → 在此点餐", "ドライブスルー → こちらでご注文", "드라이브 스루 → 여기서 주문", "Autoservicio → Pida aquí") },
+    { kind: "board", x: 1840, y: 1420, z: 44, text: n("MENU · Drip coffee $2.75", "菜单 · 滴滤咖啡 $2.75", "メニュー・ドリップコーヒー $2.75", "메뉴 · 드립 커피 $2.75", "MENÚ · Café de filtro $2.75") },
+    { kind: "sign", x: 1852, y: 1510, z: 52, text: n("Drive-thru → Order here", "得来速 → 在此点餐", "ドライブスルー → こちらでご注文", "드라이브 스루 → 여기서 주문", "Autoservicio → Pida aquí") },
     { kind: "sign", x: 1640, y: 1436, z: 30, text: n("Pay & pick up at window", "窗口付款取餐", "お支払い・お受け取りは窓口で", "창구에서 계산 & 픽업", "Pague y recoja en la ventanilla") },
-    { kind: "sign", x: 1884, y: 1376, z: 30, text: n("Customer parking", "顾客停车位", "お客様駐車場", "고객 주차장", "Aparcamiento clientes") },
+    { kind: "sign", x: 1960, y: 1376, z: 30, text: n("Customer parking", "顾客停车位", "お客様駐車場", "고객 주차장", "Aparcamiento clientes") },
   ],
 };

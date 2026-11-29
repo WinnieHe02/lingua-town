@@ -25,6 +25,8 @@ const coins = c => n(...Array(5).fill(`🪙 ${c}`));
 export default {
   id: "animestore",
   district: "littletokyo",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Kumomaru Hobby, a Japanese anime-goods store on Sakura Street in Little Tokyo, Los Angeles, USA", culture: "Japanese anime-goods culture in LA: blind boxes, store bonuses (特典), reservations (予約), Ichiban Kuji, gacha machines that take 100-yen coins (a game item here), fans trading with 譲/求", menuLang: "ja" },
   name: n("Kumomaru Hobby", "云丸模玩", "くもまるホビー", "쿠모마루 하비", "Kumomaru Hobby"),
   groups: ["shop", "!all"],
   building: {

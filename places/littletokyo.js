@@ -31,6 +31,8 @@ const vendingColors = ["#f5f5f5", "#3d6bb3", "#e05d5d"];
 export default {
   id: "littletokyo",
   district: "littletokyo",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Little Tokyo, the historic Japanese-American neighbourhood of Los Angeles, USA", culture: "a Japanese-American shopping street (商店街): Japanese and English signs, Japanese shops and food", menuLang: "ja" },
   name: DISTRICTS.littletokyo.name,
   groups: ["!all"],
   area: A,

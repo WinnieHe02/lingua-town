@@ -127,7 +127,7 @@ export const COMMON_EXPRESSIONS = [
     minLevel: 3,
     reviewed: false,
     meaning: n("(I'm) taking your money/card", "收您……", "", "(돈·카드를) 받겠습니다", "recibo su dinero/tarjeta"),
-    note: n("Said when you hand over money: \"1000円お預かりします\" = out of 1,000 yen.", "付钱时店员会说：“1000円お預かりします”= 收您1000日元。", "", "돈을 낼 때 직원이 해요: \"1000円お預かりします\" = 1000엔 받았습니다.", "Se dice al recibir el dinero: «1000円お預かりします» = de 1000 yenes."),
+    note: n("Said when you hand over money: \"20ドルお預かりします\" = out of 20 dollars (in Japan you'd hear it with yen: 1000円お預かりします).", "付钱时店员会说：“20ドルお預かりします”= 收您20美元（在日本会说日元：1000円お預かりします）。", "", "돈을 낼 때 직원이 해요: \"20ドルお預かりします\" = 20달러 받았습니다 (일본에서는 엔으로: 1000円お預かりします).", "Se dice al recibir el dinero: «20ドルお預かりします» = de 20 dólares (en Japón, con yenes: 1000円お預かりします)."),
   },
   {
     id: "ja-shoushou",

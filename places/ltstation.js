@@ -14,6 +14,8 @@ import { LT_STATION } from "../shared/littletokyo.js";
 export default {
   id: "ltstation",
   district: "littletokyo",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Little Tokyo's Metro station in Los Angeles, USA", culture: "LA Metro customs: buy a ticket at the machine or tap a transit card", menuLang: "ja" },
   name: n("Little Tokyo station", "小东京站", "リトルトーキョー駅", "리틀 도쿄역", "Estación Pequeño Tokio"),
   groups: ["!all"],
   area: { x: LT_STATION.prop.x - 20, y: LT_STATION.prop.y - 10, w: LT_STATION.prop.w + 40, h: LT_STATION.exit.y - LT_STATION.prop.y + 30 }, // (the stairs and the top of the street)

@@ -20,6 +20,8 @@ const bowlArt = food => ({ kind: "bowl", food });
 export default {
   id: "ramen",
   district: "littletokyo",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Hoshimaru Ramen, a Japanese ramen counter on Sakura Street in Little Tokyo, Los Angeles, USA", culture: "Japanese ramen-shop customs, kept by its Japanese owner: buy meal tickets at the machine outside, hand them over, いらっしゃいませ is a welcome shout, slurping is fine, no tipping (unusual in LA, but this shop follows Japanese custom)", menuLang: "ja" },
   name: n("Hoshimaru Ramen", "星丸拉面", "らーめん 星丸", "호시마루 라멘", "Ramen Hoshimaru"),
   groups: ["food", "!all"],
   building: {

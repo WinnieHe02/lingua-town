@@ -86,6 +86,9 @@ export const districtOfPlace = placeId => placeById(placeId)?.district || "main"
 export function signLine(sign, target, placeId = sign.place) {
   const own = DISTRICTS[districtOfPlace(placeId)]?.signLang;
   const t = sign.text?.[target] ?? sign.text?.en ?? "";
+  // `original`: a culture-specific place's own sign (e.g. the taco truck's Spanish menu), kept as it is for everyone,
+  // with the player's target-language reading next to it (unless they're learning that language)
+  if (sign.original) return target === sign.originalLang || !sign.text?.[target] ? sign.original : `${sign.original} · ${sign.text[target]}`;
   if (sign.localOnly && own && sign.text?.[own]) return sign.text[own]; // (a scenery shop's sign: the district's language only; tap to read it)
   if (!sign.bilingual || !own || !sign.text?.[own]) return t;
   return target === own ? sign.text[own] : `${sign.text[own]} · ${t}`;
@@ -96,11 +99,28 @@ export function signLine(sign, target, placeId = sign.place) {
  */
 export function signLines(sign, target, placeId = sign.place) {
   const line = signLine(sign, target, placeId);
+  if (sign.original) return line === sign.original ? line : `${sign.original}\n${line.slice(sign.original.length + 3)}`; // (the original above, the reading below)
   const own = DISTRICTS[districtOfPlace(placeId)]?.signLang;
   // (split only where signLine joined the two languages: a sign's own text may contain " · " too)
   if (line.length <= 14 || !own || target === own || !line.startsWith(`${sign.text[own]} · `)) return line;
   return `${sign.text[own]}\n${line.slice(sign.text[own].length + 3)}`;
 }
+/**
+ * Where a place really is: { where, culture, menuLang }. Fixed facts, never the language the player is
+ * learning: the whole game is set in Los Angeles, USA (prices in US dollars). The place's own `setting`,
+ * or its district's. `menuLang`: the language its menus and signs are really written in.
+ */
+export function settingOf(placeId) {
+  const p = placeById(placeId);
+  const d = DISTRICTS[p?.district || districtOfPlace(placeId)] || DISTRICTS.main;
+  return { ...DISTRICTS.main.setting, ...(d.setting || {}), ...(p?.setting || {}) };
+}
+/** The setting, written out for a prompt: the same words for characters, culture tips and the playtester. */
+export const settingLine = placeId => {
+  const s = settingOf(placeId);
+  return `${s.where}. Local culture: ${s.culture}. Prices are in US dollars.`;
+};
+
 /** A place's research tags. */
 export const researchTagsOf = placeId => placeById(placeId)?.research?.tags || [];
 

@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "matcha",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Matcha House, a Japanese-style tea shop in Los Angeles, USA, run by a Japanese tea master", culture: "a Japanese tea shop in America: the menu is in English with Japanese tea names (matcha, hojicha, genmaicha), you order at the counter, a tip jar; the tea master brings some Japanese tea manners", menuLang: "en" },
   name: n("Matcha House", "抹茶屋", "抹茶処", "말차 하우스", "Casa del Matcha"),
   groups: ["food", "shop"],
   building: {
@@ -221,9 +223,9 @@ export default {
   signs: [
     {
       kind: "board",
-      x: 1450,
+      x: 1520,
       y: 386,
-      z: 44,
+      z: 34,
       text: n("New: hojicha latte", "新品：焙茶拿铁", "新発売：ほうじ茶ラテ", "신메뉴: 호지차 라테", "Nuevo: latte de hojicha"),
     },
   ],

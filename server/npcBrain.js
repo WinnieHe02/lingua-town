@@ -25,7 +25,7 @@ import { logEvent } from "./analytics.js";
 import { eventPromptBlock, eventsNow } from "./events.js";
 import { EVENTS } from "../shared/events.js";
 import { SHOP_ITEMS } from "../shared/items.js";
-import { handoverOf, placeOfCharacter, speakingRulesOf, cultureTipsOf } from "../shared/places.js";
+import { handoverOf, placeOfCharacter, speakingRulesOf, cultureTipsOf, settingLine, settingOf } from "../shared/places.js";
 import { FAN_NPC, fanSignPersona, fanSignBlock, isPolite, finish as finishFanSign, todaysMember } from "./fanSign.js";
 import { giveCard } from "./photocards.js";
 import { stationPromptBlock, mishearBlock, mishearFor, SPEAKER_FIELDS, afterStationTurn, garble, OPENINGS } from "./driveThru.js";
@@ -308,6 +308,8 @@ function buildSystem(session, player) {
     relationship: relationshipBlock(session.npcId, rel, player.name),
     knowsName: rel.stage !== "stranger",
     simplify: session.struggling >= STUCK_TURNS,
+    setting: settingLine(placeOfCharacter(session.npcId)), // where this place really is (never the target language's country)
+    menuLang: settingOf(placeOfCharacter(session.npcId)).menuLang, // the language its menu is really written in
   });
   const extras = [`# One more JSON field (for the player's phrase notebook; never mention it in your reply)\n${phraseInstruction(player)}`];
   extras.push(localExpressionsBlock(session, player));
@@ -657,7 +659,12 @@ export async function openConversation(playerId, npcId, { station = null } = {})
     roleReversal: Boolean(task?.role),
     reference: persona.reference && {
       title: persona.reference.title[player.target],
-      items: persona.reference.items.map(i => ({ label: i.label[player.target], price: i.price[player.target] })),
+      // original names (the place's own language), the player's target-language reading under them, US dollars
+      items: persona.reference.items.map(i => {
+        const ml = settingOf(placeOfCharacter(npcId)).menuLang;
+        const label = i.label[ml] || i.label.en, reading = i.label[player.target];
+        return { label, lang: ml, reading: ml !== player.target && reading && reading !== label ? reading : null, price: i.price.en };
+      }),
     },
     offline: !client,
     station,
@@ -767,7 +774,7 @@ export async function culture(playerId, npcId) {
   if (!allowCall(playerId)) return { error: "rate" };
   try {
     const raw = await callJson({
-      system: cultureSystemPrompt({ persona: session.persona, player, task: session.task, events: eventsNow(), tips: cultureTipsOf(placeOfCharacter(npcId)) }),
+      system: cultureSystemPrompt({ persona: session.persona, player, task: session.task, events: eventsNow(), tips: cultureTipsOf(placeOfCharacter(npcId)), setting: settingLine(placeOfCharacter(npcId)) }),
       messages: [{ role: "user", content: `Conversation so far:\n${transcriptOf(session, player)}\n\nExplain the cultural context of this moment.` }],
       schema: CULTURE_SCHEMA,
       maxTokens: 1200,

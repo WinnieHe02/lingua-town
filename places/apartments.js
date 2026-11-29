@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "apartments",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Maple Apartments, an apartment building in Los Angeles, USA", culture: "American renting customs: a building manager, a lease, a security deposit and the first month's rent, quiet hours, a shared laundry room", menuLang: "en" },
   name: n("Maple Apartments", "枫叶公寓", "メープル荘", "메이플 아파트", "Apartamentos Arce"),
   groups: [],
   building: {

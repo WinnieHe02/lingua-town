@@ -19,6 +19,8 @@ const SPOT = { x: W.x + W.w + 10, y: NORTH_FRONT + 18 }; // where Mrs. Mori swee
 export default {
   id: "wagashi",
   district: "littletokyo",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Tsukimidō, a Japanese sweets (wagashi) shop on Sakura Street in Little Tokyo, Los Angeles, USA", culture: "a Japanese-American neighbourhood: shop signs like 準備中 / 営業中, seasonal Japanese sweets, a shrine at the end of the street", menuLang: "ja" },
   name: n("Tsukimidō sweets", "月见堂点心铺", "和菓子 月見堂", "화과자 츠키미도", "Dulcería Tsukimidō"),
   groups: ["!all"],
   // the shopfront and the bit of street in front of it

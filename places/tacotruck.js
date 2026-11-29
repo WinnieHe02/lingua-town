@@ -22,6 +22,8 @@ const TRUCK = { x: 1300, y: 404, w: 124, h: 42 };
 export default {
   id: "tacotruck",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Tacos El Colibrí, a Mexican-owned family taco truck from Guadalajara, Mexico, parked on a corner of Main Street in Los Angeles, USA", culture: "Mexican street-taco customs in LA: order by the filling (al pastor, asada…), say 'con todo' for onion and cilantro, help yourself at the salsa bar, pay at the window, a tip jar on the counter; the menu keeps its Spanish names", menuLang: "es" },
   name: n("Tacos El Colibrí", "蜂鸟塔可餐车", "タコス・エル・コリブリ", "타코스 엘 콜리브리", "Tacos El Colibrí"),
   // "!all": the town-wide expressions (e.g. Spain's "vale") don't fit a Mexican vendor
   groups: ["food", "!all"],
@@ -53,7 +55,7 @@ export default {
       routeSpeed: 30,
       // Mexican Spanish for Spanish learners; a few Spanish words for everyone else (code-switching).
       speaking: {
-        es: "You're from Guadalajara, Mexico, and you speak Mexican Spanish, NOT the Spanish of Spain (this overrides the town's usual Spanish customs and prices). Use usted with customers you don't know (or a friendly \"joven\"), and natural Mexican phrases: ¿qué le damos?, ¿con todo?, ¿para aquí o para llevar?, ¿algo más?, ahorita, ¡provecho! Say \"para aquí\" (never \"para tomar aquí\"), and never use Spain-only words like vale, coger or vosotros. Prices are in Mexican pesos, as on your menu.",
+        es: "You're from Guadalajara, Mexico, and you speak Mexican Spanish, NOT the Spanish of Spain. Your truck is in Los Angeles: customs are those of a Mexican taco truck in LA, and prices are in US dollars. Use usted with customers you don't know (or a friendly \"joven\"), and natural Mexican phrases: ¿qué le damos?, ¿con todo?, ¿para aquí o para llevar?, ¿algo más?, ahorita, ¡provecho! Say \"para aquí\" (never \"para tomar aquí\"), and never use Spain-only words like vale, coger or vosotros. Prices are in US dollars, as on your menu.",
         default: "You're from Guadalajara, Mexico. Speak the customer's language, but naturally mix in a few common Mexican Spanish words, the way you do with all your customers: ¡Buenas!, ¿con todo?, salsa verde / salsa roja, ¡provecho!, gracias, amigo / amiga. At most two or three Spanish words per reply, written in Spanish, with their meaning clear from context (explain them if asked).",
       },
       persona: {
@@ -181,6 +183,8 @@ export default {
   ],
   signs: [
     { kind: "sign", x: 1362, y: 446, z: 96, text: n("TACOS · El Colibrí", "塔可 · 蜂鸟", "タコス・エル・コリブリ", "타코 · 엘 콜리브리", "TACOS · El Colibrí") },
-    { kind: "chalk", x: 1440, y: 470, z: 40, text: n("Tacos al pastor $3.50 · Elote $4 · Horchata $3", "牧师塔可 12元 · 烤玉米 10元 · 米浆饮 8元", "タコス・アル・パストール ¥400・エローテ ¥450", "알 파스토르 타코 3,500원 · 엘로테 4,000원", "Taco al pastor 25 pesos · Elote 30 · Horchata 25") },
+    // (the menu keeps its Spanish names and US-dollar prices for everyone; your target language's reading goes under it)
+    { kind: "chalk", x: 1290, y: 470, z: 16, original: "Tacos al pastor $3.50 · Elote $4 · Horchata $3", originalLang: "es",
+      text: n("al pastor pork tacos · grilled corn · rice drink", "牧师塔可 · 烤玉米 · 米浆饮", "タコス・アル・パストール · エローテ · オルチャータ", "알 파스토르 타코 · 엘로테 · 오르차타", "Tacos al pastor · Elote · Horchata") },
   ],
 };

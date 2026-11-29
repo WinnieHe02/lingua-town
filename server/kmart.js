@@ -3,7 +3,7 @@
 // A self-service store: players take things off the shelves into a basket (kept here, on the server),
 // bring them to the till and talk to the clerk, who rings up exactly what's in the basket. The server
 // works out the bill: 1+1 deals (an odd number gets the free one added), the bag (costs extra) and
-// the receipt (in the language being learned, in that country's currency). Then the hot water /
+// the receipt (in the language being learned, in US dollars: Koreatown, Los Angeles). Then the hot water /
 // microwave corner turns a cup ramyeon or a cold lunchbox into something ready to eat, and players
 // eating at the same time are told they're eating together.
 import { placeById } from "../shared/places.js";
@@ -69,7 +69,7 @@ const LABEL = {
 
 /**
  * The bill for a basket. 1+1 items come in pairs: an odd number gets the free one added.
- * promo: false = the till "forgets" the discount (the Advanced task). Prices in `lang`'s currency.
+ * promo: false = the till "forgets" the discount (the Advanced task). Prices in US dollars.
  */
 export function bill(ids, lang, { bag = false, promo = true } = {}) {
   const counts = new Map();
@@ -77,13 +77,13 @@ export function bill(ids, lang, { bag = false, promo = true } = {}) {
   const lines = [];
   for (const [id, qty] of counts) {
     const item = consumableById(id);
-    const price = item?.prices?.[lang] ?? 0;
+    const price = item?.prices?.en ?? 0; // (US dollars: the store is in LA's Koreatown)
     const pair = item?.promo === "1+1";
     const units = pair && qty % 2 ? qty + 1 : qty; // the free one is added
     const free = pair ? units / 2 : 0;
     lines.push({ id, units, price, free, promo: pair, amount: sum([price * units, promo ? -price * free : 0]), discount: promo ? price * free : 0 });
   }
-  const bagPrice = bag ? STORE.bag.prices[lang] : 0;
+  const bagPrice = bag ? STORE.bag.prices.en : 0;
   const total = sum([...lines.map(l => l.amount), bagPrice]);
   return { lines, bag, bagPrice, total, lang, promoApplied: promo };
 }
@@ -129,7 +129,7 @@ export function clerkBlock(session, player) {
       const brought = basket.filter(x => x === l.id).length;
       L.push(`- ${brought} × ${nameIn(l.id, t)} (${m(l.price)} each)${l.promo ? `: on 1+1. ${brought % 2 ? `They brought an odd number, so tell them it's 1+1 and they get one more free (in Korean e.g. "1+1이에요. 하나 더 가져오세요"); the till adds it for them.` : "Pairs: every second one is free."}` : ""}`);
     }
-    L.push(`Total: ${m(b.total)} without a bag, ${m(bb.total)} with a bag (a bag costs ${m(STORE.bag.prices[t])} extra).`);
+    L.push(`Total: ${m(b.total)} without a bag, ${m(bb.total)} with a bag (a bag costs ${m(STORE.bag.prices.en)} extra).`);
     L.push(`Before ringing up, ask whether they need a bag (it costs extra) and whether they want the receipt (in Korean, clerks often ask "영수증 버려 드릴까요?"). Then fill "checkout": ring_up true, bag and receipt = their answers (if they didn't say, false), and tell them the total. Ring up once.`);
   } else {
     L.push("The counter is empty: the customer hasn't brought anything from the shelves yet. This is a self-service store: if they ask for something, tell them where it is (fridge at the back: banana milk, triangle kimbap, lunchboxes; middle shelf: cup ramyeon; front shelf: snacks) and that they take it to the till. Don't ask about bags or receipts yet, and never ring up when the counter is empty (ring_up false).");

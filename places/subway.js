@@ -14,6 +14,8 @@ import { n } from "./_kit.js";
 export default {
   id: "subway",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "the Town Square subway (Metro) station in Los Angeles, USA", culture: "LA Metro customs: buy a ticket at the machine or tap a transit card, then go down to the platform", menuLang: "en" },
   name: n("Subway (Town Square)", "地铁站（市民广场）", "地下鉄（町の広場駅）", "지하철 (마을 광장역)", "Metro (Plaza del pueblo)"),
   groups: ["!all"],
   area: { x: 1930, y: 645, w: 150, h: 85 },

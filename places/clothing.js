@@ -15,6 +15,8 @@ const p = n;
 export default {
   id: "clothing",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "a small clothing shop in Los Angeles, USA", culture: "American shop customs: you browse on your own, try things on in the fitting room, sizes S / M / L, sales tax is added at the till, returns with a receipt within 30 days", menuLang: "en" },
   name: n("Clothing Store", "服装店", "洋服屋", "옷가게", "Tienda de ropa"),
   groups: ["shop"],
   building: {
@@ -149,7 +151,7 @@ export default {
       minLevel: 2,
       reviewed: false,
       meaning: n("do you need a bag?", "需要袋子吗？", "", "봉투 필요하세요?", "¿necesita bolsa?"),
-      note: n("Plastic bags cost a few yen, so they always ask.", "塑料袋要另收几日元，所以都会问一句。", "", "비닐봉투는 몇 엔씩 받아서 항상 물어봐요.", "Las bolsas cuestan unos yenes, así que siempre lo preguntan."),
+      note: n("Bags cost a few cents here in California (and a few yen in Japan), so shops always ask.", "在加州袋子要另收几美分（在日本是几日元），所以店员都会问一句。", "", "여기 캘리포니아에서는 봉투가 몇 센트예요 (일본에서는 몇 엔). 그래서 가게에서 항상 물어봐요.", "Aquí en California la bolsa cuesta unos centavos (y en Japón unos yenes), así que siempre lo preguntan."),
     },
     {
       id: "ja-shichaku",
@@ -179,7 +181,7 @@ export default {
   signs: [
     {
       kind: "board",
-      x: 1900,
+      x: 1920,
       y: 386,
       z: 44,
       text: n("SALE · 20% off hoodies", "促销 · 连帽衫八折", "セール・パーカー20%オフ", "세일 · 후드티 20% 할인", "REBAJAS · sudaderas -20 %"),

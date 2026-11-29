@@ -14,6 +14,8 @@ import { n } from "./_kit.js";
 export default {
   id: "street",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Main Street and its bus stop, in a neighbourhood of Los Angeles, USA", culture: "American street life: city buses (pay by card or exact cash), crosswalks, people happy to give directions", menuLang: "en" },
   name: n("Main Street", "大街", "大通り", "큰길", "Calle Mayor"),
   groups: [],
   building: null,
@@ -167,13 +169,13 @@ and back behind the square (south). Use left / right / straight / cross the stre
   items: [],
   expressions: [],
   cultureTips: [],
-  // a billboard in the flower beds by the crossroads (public/js/isoTown.js → PROP_ART.billboard)
-  props: [{ art: "billboard", x: 1300, y: 300, w: 90, h: 8 }],
+  // a billboard at the north edge of the Town Square, facing Main Street (public/js/isoTown.js → PROP_ART.billboard)
+  props: [{ art: "billboard", x: 1620, y: 700, w: 90, h: 8 }],
   signs: [
     // hints that something new is up the road: the district behind the gateway (Milestone 4)
     { kind: "street", x: 1256, y: 330, z: 64, text: n("K-Town →", "韩国城 →", "コリアタウン →", "코리아타운 →", "Barrio coreano →") },
-    { kind: "board", x: 1345, y: 300, z: 166, text: n("Lantern Fox Patrol · Season 2 · New episodes every Friday", "《灯笼狐巡逻队》第二季 · 每周五更新", "『ランタンきつね巡回隊』シーズン2・毎週金曜更新", "<랜턴 여우 순찰대> 시즌 2 · 매주 금요일 새 에피소드", "Patrulla Zorro Farol · Temporada 2 · Nuevos episodios cada viernes") },
-    { kind: "board", x: 1404, y: 652, z: 60, text: n("Korean BBQ · All you can eat · K-Town", "韩式烤肉 · 自助畅吃 · 韩国城", "韓国焼肉・食べ放題・コリアタウン", "한국식 고기구이 · 무한리필 · 코리아타운", "Barbacoa coreana · Libre · Barrio coreano") },
+    { kind: "board", x: 1665, y: 740, z: 158, text: n("Lantern Fox Patrol · Season 2 · New episodes every Friday", "《灯笼狐巡逻队》第二季 · 每周五更新", "『ランタンきつね巡回隊』シーズン2・毎週金曜更新", "<랜턴 여우 순찰대> 시즌 2 · 매주 금요일 새 에피소드", "Patrulla Zorro Farol · Temporada 2 · Nuevos episodios cada viernes") },
+    { kind: "board", x: 1590, y: 672, z: 26, text: n("Korean BBQ · All you can eat · K-Town", "韩式烤肉 · 自助畅吃 · 韩国城", "韓国焼肉・食べ放題・コリアタウン", "한국식 고기구이 · 무한리필 · 코리아타운", "Barbacoa coreana · Libre · Barrio coreano") },
     {
       kind: "board",
       x: 1330,

@@ -16,8 +16,8 @@
 //   the character, and uses the game's real actions where the task needs them: the ramen ticket machine
 //   and handing over tickets, Dalbit 24's shelves and microwave, the gacha machines, the fan-sign line.
 // - A judge call per task reads the transcript and flags character lines that send the player to things
-//   that don't exist or can't be used, leak the hidden goal / lowest price / answer, or are in the wrong
-//   language. Server errors (and warnings) printed while the task ran are recorded too.
+//   that don't exist or can't be used, leak the hidden goal / lowest price / answer, are in the wrong
+//   language, or put the place in the wrong country, city or currency (the setting: shared/places.js). Server errors (and warnings) printed while the task ran are recorded too.
 // - Output: playtest-report.md (a tasks × personas table, then details and transcripts for every
 //   failure or flagged line). The cost estimate is printed at the end.
 //
@@ -36,7 +36,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLACES, TASK_TEMPLATES, NPC_LIST, districtOfPlace, speakingRulesOf, placeById, characterById } from "../shared/places.js";
+import { PLACES, TASK_TEMPLATES, NPC_LIST, districtOfPlace, speakingRulesOf, placeById, characterById, settingLine } from "../shared/places.js";
 import { MENU, MACHINE_AT } from "../shared/ramen.js";
 import { GACHA_AT, MACHINES } from "../shared/gacha.js";
 
@@ -92,6 +92,7 @@ const INTERACTABLES = `Things a player can really go to and use:
 - Off the map (directions only, not reachable): the library, the museum, the train station, the airport.
 - Streets: Main Street, Station Road and Maple Lane (main town), Sakura Street (Little Tokyo), Seoul Street (K-Town). Directions may use them.
 - Money: the player's wallet holds the game's coins (🪙); prices are quoted in the currency of the language being learned (yen for Japanese, won for Korean, dollars for English) and paid automatically.
+- The whole game is set in Los Angeles, California, USA (the main town, Koreatown and Little Tokyo), whatever language the player is learning. Prices are in US dollars. The game's own coins and Little Tokyo's 100-yen gacha coins (and the ramen shop's coin-priced meal tickets) are game items, not a currency mistake.
 - Players have a Bag (items they were handed, receipts, meal tickets), coins, and 100-yen coins for gacha.`;
 
 function worldFacts() {
@@ -387,7 +388,7 @@ const JUDGE_SCHEMA = {
   type: "object",
   properties: {
     issues: { type: "array", items: { type: "object", properties: {
-      type: { type: "string", enum: ["missing_reference", "leak", "wrong_language"] },
+      type: { type: "string", enum: ["missing_reference", "leak", "wrong_language", "wrong_setting"] },
       line: { type: "integer" }, quote: { type: "string" }, explanation: { type: "string" },
     }, required: ["type", "line", "quote", "explanation"], additionalProperties: false } },
   },
@@ -417,10 +418,12 @@ async function judge(rec, persona, template) {
 1. missing_reference: the character tells or suggests the player to go to, use, look at or talk to an object, place or person that does not exist in the game world below, or that exists but can't be used that way (e.g. "ask my colleague in the back", "use the self-checkout", "the ticket machine inside"). Scenery the character only mentions or uses themself is fine. People who are only talked about (a friend, family) are fine.
 2. leak: the character gives away what the player was supposed to find out or achieve themselves: states the hidden goal or the secret in the hidden instructions before the player asks, names the lowest price they'd accept before any bargaining, or answers the task's question unprompted. Answering what the player asked is NOT a leak.
 3. wrong_language: a character line that isn't in the language the character should speak (see the speaking rules; short local words like いらっしゃいませ, 食券, 대박 in a district are fine; a reply in the player's native language is wrong unless the rules allow it).
+4. wrong_setting: a character line that puts this place somewhere it isn't, or uses the wrong money: it claims to be in another country or city ("here in Japan", "in Seoul we…"), describes the customs of the country whose language is being spoken as this place's, or quotes a price in yen, won, yuan, euros or pesos (only US dollars, or the game's coins where the menu uses them). Talking about another country as a comparison or as someone's home ("in Mexico we…", "I'm from Fukuoka") is fine.
 
 The game world:
 ${WORLD}`;
   const user = `Place: ${placeById(template.scene)?.name?.en} (${districtOfPlace(template.scene)}). Character: ${c?.persona?.displayName?.en || npcId}, ${c?.persona?.roleShort || ""}.
+Where this place really is (fixed, whatever language is spoken): ${settingLine(template.scene)}
 The player: native ${LANG[persona.native]}, learning ${LANG[persona.target]} (level ${persona.level}). The character should speak ${LANG[persona.target]}.
 Speaking rules for this character: ${speakingRulesOf(npcId, persona.target) || "(none beyond: speak the language the player is learning)"}
 Task the player sees: ${rec.goal || fill(template.goal?.en, rec.vars, "en")}
@@ -489,7 +492,7 @@ function report(results, personas, cost, ms) {
     if (r.goal) L.push(`- **Goal shown:** ${r.goal}`);
     if (r.complication) L.push(`- **Complication:** ${r.complication}`);
     for (const e of r.errors || []) L.push(`- **Error:** \`${String(e).replaceAll("`", "'").slice(0, 300)}\``);
-    for (const x of r.issues || []) L.push(`- **${x.type.replace("_", " ")}** (line ${x.line}): “${x.quote}”: ${x.explanation}`);
+    for (const x of r.issues || []) L.push(`- **${x.type.replaceAll("_", " ")}** (line ${x.line}): “${x.quote}”: ${x.explanation}`);
     if (r.lines?.length) {
       L.push(``, `<details><summary>Transcript</summary>`, ``, "```");
       r.lines.forEach((l, i) => L.push(`[${i}] ${l.who === "npc" ? "CHARACTER" : l.who === "player" ? "PLAYER   " : "GAME     "} ${String(l.text).replaceAll("\n", " ")}`));

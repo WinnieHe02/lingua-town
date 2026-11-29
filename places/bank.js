@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "bank",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "a bank branch with a phone-shop counter in Los Angeles, USA", culture: "American banking and phone customs: open an account with a passport and student ID, debit cards, prepaid or monthly phone plans, a US phone number", menuLang: "en" },
   name: n("Bank & Phone Store", "银行和手机店", "銀行＆携帯ショップ", "은행 & 휴대폰 매장", "Banco y tienda de móviles"),
   groups: [],
   building: {
@@ -130,8 +132,8 @@ export default {
     {
       kind: "board",
       x: 1094,
-      y: 1110,
-      z: 48,
+      y: 1340,
+      z: 30,
       text: n("Student accounts: no fees", "学生账户：免手续费", "学生口座：手数料無料", "학생 계좌: 수수료 없음", "Cuentas de estudiante: sin comisiones"),
     },
   ],

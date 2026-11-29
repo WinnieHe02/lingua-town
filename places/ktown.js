@@ -23,6 +23,8 @@ export const SEOUL_ST = { x: A.x, y: -630, w: A.w, h: 80 };
 export default {
   id: "ktown",
   district: "ktown",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "Koreatown (K-Town), Los Angeles, USA", culture: "a Korean-American neighbourhood: Korean and English signs, Korean shops and food", menuLang: "ko" },
   name: DISTRICTS.ktown.name,
   groups: ["!all"],
   area: A,

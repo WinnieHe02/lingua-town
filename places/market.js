@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "market",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "the evening street market on Main Street in Los Angeles, USA", culture: "an LA night market: stalls with snacks from around the world, you order at each stall, pay as you go, cash or card", menuLang: "en" },
   name: n("Evening street market", "傍晚街头市集", "夕方の屋台市", "저녁 야시장", "Mercadillo nocturno"),
   event: "market",
   groups: ["shop"],

@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "post",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "a US post office in Los Angeles, USA", culture: "American post-office customs: queue at the counter, the clerk weighs parcels, customs forms for parcels abroad, tracking numbers, stamps (Forever stamps for letters)", menuLang: "en" },
   name: n("Post Office", "邮局", "郵便局", "우체국", "Correos"),
   groups: ["shop"],
   building: {

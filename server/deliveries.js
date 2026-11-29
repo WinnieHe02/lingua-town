@@ -44,7 +44,7 @@ export function deliveryPromptBlock(place, player) {
   return `# Handing things over
 When you actually hand something to the person (the drink or food is ready${handoverOf(place)?.kind === "food" ? "" : ", or you give them a receipt, stamps or their parcel"}), fill in "item_delivered":
 "deliver": true, "item": the id of what you hand over, and "receipt": a short receipt in ${LANG[t]} listing what YOU understood
-(item, size, options, price), like a real receipt line, e.g. "1 × Large Iced Oat Latte, less ice — $5.00". At most 120 characters.
+(item, size, options, price in US dollars, or in coins where your menu uses coins), like a real receipt line, e.g. "1 × Large Iced Oat Latte, less ice — $5.00". Keep dish names as they are on your menu. At most 120 characters.
 Things you can hand over:
 ${own}
 ${food ? `Funny wrong orders (only when you genuinely misunderstood a garbled order, not on purpose):

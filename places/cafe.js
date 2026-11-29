@@ -12,6 +12,8 @@ import { n } from "./_kit.js";
 export default {
   id: "cafe",
   district: "main",
+  // where this place really is: fixed, whatever language the player is learning (shared/places.js → settingOf)
+  setting: { where: "a small neighbourhood coffee shop in Los Angeles, California, USA", culture: "American coffee-shop customs: you order and pay at the counter, they write your name on the cup and call it out, sizes small / medium / large, lots of milk options, a tip jar or a tip screen at the till", menuLang: "en" },
   name: n("Café", "咖啡馆", "カフェ", "카페", "Cafetería"),
   groups: ["food", "shop"],
   building: {

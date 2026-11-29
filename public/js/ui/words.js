@@ -266,7 +266,13 @@ export function openSign(text, { place } = {}) {
   close.type = "button";
   close.onclick = closeSign;
   const words = el("div", "sign-words");
-  words.appendChild(wordify(line, { source: "sign", place, lang }));
+  // a culture-specific place's own sign: the original (e.g. Spanish) above, tappable in its language; your reading below
+  if (text.original) {
+    const orig = el("div", "sign-original");
+    orig.appendChild(wordify(text.original, { source: "sign", place, lang: text.originalLang || lang }));
+    words.appendChild(orig);
+  }
+  if (!text.original || lang !== text.originalLang) words.appendChild(wordify(line, { source: "sign", place, lang }));
   const slot = el("div", "line-slot hidden");
   const row = el("div", "sign-row");
   row.append(el("span", "sign-hint", say("signTap")), translateButton(line, { source: "sign", known: text[native] ?? text.en }, slot));

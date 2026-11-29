@@ -467,8 +467,10 @@ export async function openDialogue(npc, profile, { npcName, station = null, art 
     $("board-title").textContent = `📋 ${res.reference.title}`;
     for (const m of res.reference.items) {
       const li = el("li");
-      const label = el("span");
-      label.appendChild(wordify(m.label, { source: "menu", place: current.place, lang: profile.target }));
+      // the original name (in the place's own language), the reading in your target language under it: both tappable
+      const label = el("span", "board-item");
+      label.appendChild(wordify(m.label, { source: "menu", place: current.place, lang: m.lang || profile.target }));
+      if (m.reading) { const r = el("small", "board-reading"); r.appendChild(wordify(m.reading, { source: "menu", place: current.place, lang: profile.target })); label.append(r); }
       li.append(label, el("span", "price", m.price));
       $("board-list").appendChild(li);
     }

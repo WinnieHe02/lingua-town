@@ -1120,3 +1120,7 @@ body.has-banner .town-news { top: 92px; }
 @keyframes rm-pulse { 0%, 100% { box-shadow: 0 0 0 0 #f2c84b00; } 50% { box-shadow: 0 0 0 5px #f2c84b99; } }
 .bag-tickets { flex-direction: column; align-items: stretch !important; }
 .bag-tickets .rm-mine { margin: 4px 0 0; }
+
+.board-item { display: flex; flex-direction: column; }
+.board-reading { font-size: 11px; opacity: .75; }
+.sign-original { font-weight: 700; margin-bottom: 4px; }

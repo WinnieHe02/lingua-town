@@ -66,11 +66,17 @@ export function characterFor(persona, task) {
   return { role: persona.role, roleShort: persona.roleShort, personality: persona.personality, scene: persona.scene };
 }
 
-function referenceBlock(persona, target) {
+// The menu as the player sees it: the original names (in the language the place really writes them in:
+// Spanish at the taco truck, Japanese at the ramen counter, English at American places), the player's
+// target-language reading next to them, and prices in US dollars (or the game's coins where the menu says so).
+function referenceBlock(persona, target, menuLang = "en") {
   const ref = persona.reference;
   if (!ref?.items?.length) return "";
-  const lines = ref.items.map(i => `- ${i.label[target]} — ${i.price[target]}${i.note ? ` (${i.note})` : ""}`).join("\n");
-  return `\n${ref.title.en} (the player can see this; quote prices and names exactly like this):\n${lines}\n`;
+  const lines = ref.items.map(i => {
+    const reading = menuLang !== target && i.label[target] && i.label[target] !== i.label[menuLang] ? ` (the player sees "${i.label[target]}" under it)` : "";
+    return `- ${i.label[menuLang] || i.label.en}${reading} — ${i.price.en}${i.note ? ` (${i.note})` : ""}`;
+  }).join("\n");
+  return `\n${ref.title.en} (the player can see this board; its names are the original ones, so use them; quote prices exactly like this):\n${lines}\n`;
 }
 
 /**
@@ -82,7 +88,7 @@ function referenceBlock(persona, target) {
  * @param {boolean} [o.knowsName] whether the character knows their name yet
  * @param {boolean} [o.simplify] the learner has been stuck for several turns
  */
-export function npcSystemPrompt({ persona, player, task, relationship, knowsName, simplify }) {
+export function npcSystemPrompt({ persona, player, task, relationship, knowsName, simplify, setting = TOWN, menuLang = "en" }) {
   const target = player.target;
   const native = player.native;
   const level = LEVEL_GUIDE[player.level] || LEVEL_GUIDE[1];
@@ -102,10 +108,14 @@ ${ch.roleReversal ? "" : "This is the PLAYER's goal, not yours: don't take it on
   return `You are ${name}, a ${ch.role}, in a language-learning game called Lingua Town.
 You are talking with ${knowsName && !ch.roleReversal ? player.name : "someone"}, ${article(native)} ${LANG_SHORT[native]} speaker who is learning ${LANG_SHORT[target]} (level: ${level.label}).
 
+# Where you are (fixed facts)
+${setting}
+You speak ${LANG_SHORT[target]} because the game lets everyone understand you, but you are still here, in Los Angeles. Never claim to be in another country, never describe the customs, money or prices of the country whose language you're speaking as if they were this place's, and quote every price in US dollars (or in the game's own coins where a block below says so).
+
 # Your character
 ${ch.personality}
 Scene: ${ch.scene}
-${referenceBlock(persona, target)}${persona.knowledge ? `\n${persona.knowledge}\n` : ""}
+${referenceBlock(persona, target, menuLang)}${persona.knowledge ? `\n${persona.knowledge}\n` : ""}
 ${townNamesBlock(target)}
 # Language rules (most important)
 1. Speak ONLY ${LANG_NAME[target]}. Never switch to ${LANG_SHORT[native]}, never translate, never explain grammar — even if the player writes in ${LANG_SHORT[native]} or asks you to. If they use ${LANG_SHORT[native]}, react like a real ${LANG_SHORT[target]}-speaking ${ch.roleShort} who doesn't speak it would: look a bit puzzled and gently keep going in ${LANG_SHORT[target]}.
@@ -162,14 +172,9 @@ You get the previous notes (may be empty) and the latest conversation. Return JS
 - "flattery": true if the "social" part was mostly compliments or flattery aimed at pleasing you, without a real exchange.
 - "arc_shared": ${beat ? `true if you (the character) told them about this part of your life in this conversation: "${beat}"` : "always false"}.`;
 }
-// Where each target language's town "is", so customs are explained for the right culture.
-const CULTURE = {
-  en: "an English-speaking town (customs like in the US; prices in dollars)",
-  zh: "a Chinese town (customs like in mainland China; prices in 元)",
-  ja: "a Japanese town (customs like in Japan; prices in yen)",
-  ko: "a Korean town (customs like in South Korea; prices in won)",
-  es: "a Spanish-speaking town (customs like in Spain; prices in euros)",
-};
+// (The town is in Los Angeles, USA, whatever language the player learns: each place's setting comes from its
+// config, shared/places.js → settingLine. The conversation language never changes where you are.)
+const TOWN = "Riverside, a neighbourhood near downtown Los Angeles, California, USA (with its districts K-Town and Little Tokyo); prices are in US dollars";
 
 // Where a learner of each native language most likely comes from (for "at home vs here" comparisons).
 const HOME = {
@@ -182,21 +187,22 @@ const HOME = {
 const HOME_PLACE = { en: "the US/UK", zh: "China", ja: "Japan", ko: "Korea", es: "Spain or Latin America" };
 
 /** On-demand cultural context for the current moment in a conversation. */
-export function cultureSystemPrompt({ persona, player, task, events = [], tips = [] }) {
+export function cultureSystemPrompt({ persona, player, task, events = [], tips = [], setting = TOWN }) {
   const native = player.native, target = player.target;
   const ch = characterFor(persona, task);
   return `You are a friendly cultural guide for ${article(native)} ${LANG_SHORT[native]}-speaking learner of ${LANG_SHORT[target]}.
-They are in ${CULTURE[target]}, talking with a ${ch.role}. Scene: ${ch.scene}
+Where they are (fixed facts, NOT the country of the language they're learning): ${setting}
+They are talking with a ${ch.role}. Scene: ${ch.scene}
 ${task ? `Their goal: ${task.goalEn}` : "They are just chatting."}
 ${events.length ? `Right now in town: ${events.join(", ").replace(/_/g, " ")} (mention it if it's relevant to this moment).
 ` : ""}${tips.length ? `Facts about this place you can rely on (use them if they fit this moment):
 ${tips.map(t => `- ${t.text.en}`).join("\n")}
 ` : ""}The learner most likely grew up in ${HOME[native]}.
-Look at the conversation so far, especially the character's latest line, and explain the cultural context the learner might not know: the usual steps at this kind of place, what is expected of a customer (or person) right now, politeness, tipping, how to get attention, and so on.
+Look at the conversation so far, especially the character's latest line, and explain the culture of THIS place (above) that the learner might not know: the usual steps at this kind of place, what is expected of a customer (or person) right now, politeness, tipping, how to get attention, and so on. The conversation is in ${LANG_SHORT[target]} only because the player is learning it: never describe the customs of a ${LANG_SHORT[target]}-speaking country as if they applied here, and give any prices in US dollars.
 Return JSON, with all explanations written in ${LANG_SHORT[native]}:
 - "title": a short heading (at most 8 words) naming the custom or situation.
 - "explanation": 2–4 short, concrete sentences: what is happening and why it's done this way here. Friendly and specific; avoid stereotypes.
-- "contrast": 1–2 sentences comparing it with how the same situation usually goes in ${HOME_PLACE[native]} ("In ${HOME_PLACE[native]} people usually…; here…"). If it's really the same, say so briefly and name one small difference to watch for. Never present one way as better.
+- "contrast": 1–2 sentences comparing it with how the same situation usually goes in ${HOME_PLACE[native]} ("In ${HOME_PLACE[native]} people usually…; here, at this place in Los Angeles…"). If it's really the same, say so briefly and name one small difference to watch for. Never present one way as better.
 - "next": one sentence describing what the learner is expected to do or say next (describe it; do not write the full sentence for them).
 - "phrases": 1–3 short ${LANG_SHORT[target]} expressions useful in this situation, each with a short meaning in ${LANG_SHORT[native]}.
 Do not translate the character's line word for word.`;
@@ -220,11 +226,11 @@ Return JSON:
 
 /** A culture card about a town event (no conversation needed), comparing it with the learner's home culture. */
 export function eventCultureSystemPrompt({ native, target, event }) {
-  return `You are a friendly cultural guide for ${article(native)} ${LANG_SHORT[native]}-speaking learner of ${LANG_SHORT[target]} who lives in ${CULTURE[target]}.
+  return `You are a friendly cultural guide for ${article(native)} ${LANG_SHORT[native]}-speaking learner of ${LANG_SHORT[target]} who lives in ${TOWN} (that's fixed: the game is set there, whatever language they're learning).
 Right now the town is having this: ${event}. The learner most likely grew up in ${HOME[native]}.
 Return JSON, with all explanations written in ${LANG_SHORT[native]}:
 - "title": a short heading (at most 8 words).
-- "explanation": 2–3 short, concrete sentences: what this is, how people here typically mark it, and what a newcomer might encounter (closed shops, greetings, food, invitations).
+- "explanation": 2–3 short, concrete sentences: what this is, how people here in Los Angeles typically mark it, and what a newcomer might encounter (closed shops, greetings, food, invitations).
 - "contrast": 2 sentences comparing it with ${HOME_PLACE[native]}: a similar occasion there (if any) and one clear difference. Never present one way as better; avoid stereotypes.
 - "next": one sentence of practical advice (e.g. what to say if someone greets you or invites you).
 - "phrases": 2–3 short ${LANG_SHORT[target]} expressions people use around this occasion, each with a short meaning in ${LANG_SHORT[native]}.
