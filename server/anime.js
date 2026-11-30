@@ -5,7 +5,8 @@
 //   secret one), "tokuten" the store bonus badge, "kuji" a draw from the shared Ichiban Kuji box.
 // - The Ichiban Kuji box is shared by everyone in town (like the real one on the counter): 20 tickets
 //   (A×1, B×2, C×5, D×12); whoever draws the last ticket also gets the Last One prize, then a new box
-//   goes up. It's saved in data/kuji.json.
+//   goes up. It's saved in kuji.json next to the database (data/kuji.json locally).
+import { config } from "./config.js";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -16,7 +17,7 @@ import { GOODS, goodById, BLIND_BOX, SECRET_CHANCE, KUJI_BOX, KUJI_TIERS, ANIME_
 import { countKuji } from "./gacha.js";
 
 const MAX_GOODS = 200;
-const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "kuji.json");
+const FILE = path.join(path.dirname(config.dbFile), "kuji.json"); // (next to the database, so a hosted server keeps it on its disk)
 const newUid = () => `g${Date.now().toString(36)}${crypto.randomBytes(3).toString("hex")}`;
 
 /** Add a good to a player's binder. */

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where Is Her Name?</title>
+  <!-- Self-contained: no external fonts, scripts, analytics or network requests. -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <header class="sky">
+      <p class="intro" id="intro"></p>
+      <p class="hint" id="hint" aria-hidden="true"></p>
+      <div class="invitation" id="invitation" hidden>
+        <p class="invitation__line" id="inviteLine"></p>
+        <button type="button" class="quiet-button" id="inviteOpen"></button>
+      </div>
+    </header>
+    <div class="garden" id="garden" aria-hidden="true"></div>
+    <section class="desk" id="desk" aria-label="Six patient records"></section>
+    <section class="invite" id="invite" hidden aria-label="Plant your own name"></section>
+  </main>
+
+  <button type="button" class="about-button" id="aboutOpen"></button>
+  <dialog class="about" id="about" aria-labelledby="aboutTitle">
+    <h2 class="about__title" id="aboutTitle">Where Is Her Name?</h2>
+    <div class="about__body" id="aboutBody"></div>
+    <form method="dialog"><button class="quiet-button" value="close">Close</button></form>
+  </dialog>
+
+  <!-- All the drawing (ink, writing, the garden) happens on this one canvas. -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Screen readers hear each restored name here. -->
+  <div class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config.js"></script>
+  <script src="engine.js"></script>
+  <script src="ink.js"></script>
+  <script src="garden.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
