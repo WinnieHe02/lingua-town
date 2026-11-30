@@ -26,7 +26,7 @@ The health check URL is `/healthz` (answers `ok`).
 
 ## Render
 
-**Quickest:** the repository has a blueprint, `render.yaml` (web service, Starter plan, a 1 GB disk at `/var/data`, `DB_FILE`, health check). On Render: **New → Blueprint** → pick the repository; Render asks you for `ANTHROPIC_API_KEY` and `ADMIN_PASSWORD` (they're never stored in the repository). Or set it up by hand:
+**Quickest:** the repository has a blueprint, `render.yaml` (a free web service with a health check; free instances have no disk, so players' data is wiped on every restart or redeploy, and the comments in the file say how to switch to Starter with a disk). On Render: **New → Blueprint** → pick the repository; Render asks you for `ANTHROPIC_API_KEY` and `ADMIN_PASSWORD` (they're never stored in the repository). Or set it up by hand:
 
 1. Push the project to a GitHub repository. `.env`, `node_modules/`, `data/*.db` and `backups/` are git-ignored, so
    your key and players' data stay on your computer.
