@@ -11,6 +11,7 @@
 //   surveys   research confidence survey answers
 //   reports   player reports
 import { DatabaseSync } from "node:sqlite";
+import { logError } from "./safeLog.js";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
@@ -63,6 +64,6 @@ if (empty && config.legacyJsonFile && fs.existsSync(config.legacyJsonFile)) {
     fs.renameSync(config.legacyJsonFile, `${config.legacyJsonFile}.migrated`);
     console.log(`[db] imported ${Object.keys(old.players || {}).length} players from ${path.basename(config.legacyJsonFile)}`);
   } catch (err) {
-    console.error("[db] could not import the old JSON data:", err.message);
+    logError("[db] could not import the old JSON data:", err);
   }
 }

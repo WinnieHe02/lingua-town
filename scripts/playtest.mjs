@@ -31,6 +31,7 @@
 // check them against the current Anthropic pricing page.
 import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
+import { describeError, readApiKey, redact } from "../server/safeLog.js";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -58,11 +59,12 @@ const OPTS = {
 const MODEL = process.env.PLAYTEST_MODEL || "claude-haiku-5-5";
 const PRICE = { in: Number(process.env.PLAYTEST_PRICE_IN || 1), out: Number(process.env.PLAYTEST_PRICE_OUT || 5) };
 
-if (!process.env.ANTHROPIC_API_KEY) {
+const API_KEY = readApiKey("ANTHROPIC_API_KEY");
+if (!API_KEY) {
   console.error("No ANTHROPIC_API_KEY in the environment or .env: the playtester needs the API (it's never printed).");
   process.exit(1);
 }
-const client = new Anthropic();
+const client = new Anthropic({ apiKey: API_KEY });
 
 // ---------------------------------------------------------------- personas
 const LANG = { en: "English", zh: "Chinese (Mandarin)", ja: "Japanese", ko: "Korean", es: "Spanish" };
@@ -169,7 +171,7 @@ async function startServer() {
   const env = { ...process.env, PORT: String(OPTS.port), DB_FILE: path.join(dir, "playtest.db"), DATA_FILE: path.join(dir, "none.json"),
     DEV_TOOLS: "1", NPC_CALLS_PER_MINUTE: "100000" };
   const child = spawn(process.execPath, [path.join(root, "server/index.js")], { env, cwd: root, stdio: ["ignore", "pipe", "pipe"] });
-  const onData = buf => { for (const line of String(buf).split("\n")) if (line.trim()) serverLog.push({ at: Date.now(), line }); };
+  const onData = buf => { for (const line of String(buf).split("\n")) if (line.trim()) serverLog.push({ at: Date.now(), line: redact(line) }); };
   child.stdout.on("data", onData);
   child.stderr.on("data", onData);
   await new Promise((resolve, reject) => {
@@ -342,7 +344,7 @@ What do you do now?`;
     let move;
     for (let attempt = 0; attempt < 2 && !move; attempt++) { // (one retry for an unreadable reply)
       try { move = await askJson({ system: personaSystem(persona), user, schema: PERSONA_SCHEMA, kind: "persona" }); }
-      catch (err) { rec.errors.push(`persona model: ${err.message}`); break; }
+      catch (err) { rec.errors.push(`persona model: ${describeError(err)}`); break; }
     }
     if (!move) { rec.errors.push("persona model: unreadable reply"); break; }
     if (move.give_up) { rec.status = "stuck"; rec.why = move.stuck_because || "gave up"; rec.lines.push({ who: "note", text: `gives up: ${move.stuck_because}` }); break; }
@@ -436,7 +438,7 @@ ${rec.lines.map((l, i) => `[${i}] ${l.who === "npc" ? "CHARACTER" : l.who === "p
     const r = await askJson({ system, user, schema: JUDGE_SCHEMA, maxTokens: 1500, kind: "judge" });
     return (r?.issues || []).filter(x => rec.lines[x.line]?.who === "npc");
   } catch (err) {
-    rec.errors.push(`judge model: ${err.message}`);
+    rec.errors.push(`judge model: ${describeError(err)}`);
     return [];
   }
 }
@@ -458,7 +460,7 @@ async function runPersona(persona, results) {
     process.stdout.write(`  ${persona.id} · ${t.id} … `);
     let rec;
     try { rec = await runTask(sock, persona, t); }
-    catch (err) { rec = { persona: persona.id, task: t.id, scene: t.scene, level: t.level, status: "error", lines: [], errors: [String(err.stack || err)], issues: [] }; }
+    catch (err) { rec = { persona: persona.id, task: t.id, scene: t.scene, level: t.level, status: "error", lines: [], errors: [describeError(err)], issues: [] }; }
     if (rec.lines?.length && !overBudget()) rec.issues = await judge(rec, persona, t);
     results.push(rec);
     console.log(`${rec.status}${rec.turns ? ` (${rec.turns} turns)` : ""}${rec.issues?.length ? `, ${rec.issues.length} flagged line(s)` : ""}${rec.errors?.length ? `, ${rec.errors.length} error(s)` : ""}`);
@@ -521,7 +523,7 @@ async function main() {
       while (queue.length) {
         const p = queue.shift();
         try { await runPersona(p, results); }
-        catch (err) { console.error(`  ${p.id}: ${err.message}`); results.push({ persona: p.id, task: "(sign-up)", status: "error", lines: [], errors: [err.message], issues: [] }); }
+        catch (err) { console.error(`  ${p.id}: ${describeError(err)}`); results.push({ persona: p.id, task: "(sign-up)", status: "error", lines: [], errors: [describeError(err)], issues: [] }); }
       }
     });
     await Promise.all(workers);
@@ -541,4 +543,4 @@ async function main() {
   console.log(`Tokens: ${inTok} in, ${outTok} out (+ cache ${usage.cacheRead + serverUsage.cacheRead} read / ${usage.cacheWrite + serverUsage.cacheWrite} written)`);
   console.log(`Estimated cost: $${usd.toFixed(2)} (at $${PRICE.in} / $${PRICE.out} per million input / output tokens; set PLAYTEST_PRICE_IN / PLAYTEST_PRICE_OUT to match current pricing)`);
 }
-main().catch(err => { console.error(err); process.exit(1); });
+main().catch(err => { console.error(describeError(err)); process.exit(1); });

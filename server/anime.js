@@ -7,6 +7,7 @@
 //   (A×1, B×2, C×5, D×12); whoever draws the last ticket also gets the Last One prize, then a new box
 //   goes up. It's saved in kuji.json next to the database (data/kuji.json locally).
 import { config } from "./config.js";
+import { logError } from "./safeLog.js";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -36,7 +37,7 @@ function load() {
   try { const b = JSON.parse(fs.readFileSync(FILE, "utf8")); if (b?.left) return b; } catch { /* a new box */ }
   return { round: 1, left: { ...KUJI_BOX } };
 }
-function save() { try { fs.writeFileSync(FILE, JSON.stringify(box)); } catch (err) { console.error("[kuji] save failed:", err.message); } }
+function save() { try { fs.writeFileSync(FILE, JSON.stringify(box)); } catch (err) { logError("[kuji] save failed:", err); } }
 export const kujiLeft = () => ({ round: box.round, left: { ...box.left }, total: Object.values(box.left).reduce((a, b) => a + b, 0) });
 
 function drawKuji(playerId) {

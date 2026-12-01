@@ -1,5 +1,8 @@
 # Lingua Town · 语言小镇
 
+**▶ 在线试玩 · Play online: https://lingua-town-zv8q.onrender.com**
+<sub>Free server: if nobody has played for a while, the first load takes about a minute to wake up. Progress resets when the server restarts.</sub>
+
 A multiplayer language-learning town. Players learn **English, Chinese, Japanese, Korean or Spanish** (from any of
 the others) by doing everyday tasks (ordering coffee, asking for directions, buying clothes) with AI characters and
 with each other.

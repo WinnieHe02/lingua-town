@@ -1,6 +1,7 @@
 // AI NPC dialogue. All Anthropic calls happen here, on the server; the browser only
 // ever sends what the player typed and receives what the NPC says.
 import Anthropic from "@anthropic-ai/sdk";
+import { describeError, logError } from "./safeLog.js";
 import { config } from "./config.js";
 import { NPC_PERSONAS } from "./npcs.js";
 import {
@@ -292,11 +293,12 @@ export async function callJson({ system, messages, schema, maxTokens = 2000, eff
 }
 
 export function logApiError(where, err) {
-  if (err instanceof Anthropic.AuthenticationError) console.error(`[npc] ${where}: invalid ANTHROPIC_API_KEY`);
+  // Never log the raw error: it can carry the request's headers (and the API key). See safeLog.js.
+  if (err instanceof Anthropic.AuthenticationError) console.error(`[npc] ${where}: invalid ANTHROPIC_API_KEY (${describeError(err)})`);
   else if (err instanceof Anthropic.NotFoundError) console.error(`[npc] ${where}: model "${config.npcModel}" not found — check NPC_MODEL`);
   else if (err instanceof Anthropic.RateLimitError) console.error(`[npc] ${where}: rate limited`);
   else if (err instanceof Anthropic.APIConnectionError) console.error(`[npc] ${where}: network error`);
-  else console.error(`[npc] ${where}:`, err?.message || err);
+  else logError(`[npc] ${where}:`, err);
 }
 
 function buildSystem(session, player) {

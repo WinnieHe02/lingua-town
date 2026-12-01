@@ -8,6 +8,7 @@
 // Times come with "active" seconds too: long stretches without moving (over 2 minutes, e.g. a
 // forgotten tab) are taken out. When the server stops, open stays are closed (reason "server stopped").
 import { placeOf } from "../shared/world.js";
+import { logError } from "./safeLog.js";
 import { districtOf } from "../shared/places.js";
 import { logEvent } from "./analytics.js";
 import { getPlayer, updatePlayer } from "./store.js";
@@ -70,7 +71,7 @@ export function trackMove(socketId, x, y, reason = "walked") {
     closeDistrict(t, now, district, reason);
     logEvent(t.playerId, "district_enter", { district, from: t.district, reason, how: HOW[reason] || reason });
     Object.assign(t, { district, districtSince: now, districtIdle: 0 });
-    for (const fn of districtListeners) { try { fn(t.playerId, district); } catch (err) { console.error("[district] listener:", err); } }
+    for (const fn of districtListeners) { try { fn(t.playerId, district); } catch (err) { logError("[district] listener:", err); } }
   }
 }
 

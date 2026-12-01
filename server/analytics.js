@@ -1,6 +1,7 @@
 // Event logging and the numbers on the admin page. Events record what happened and when, never
 // what anyone said: e.g. { type: "task_complete", data: { templateId, score } }.
 import crypto from "node:crypto";
+import { logError } from "./safeLog.js";
 import { db } from "./db.js";
 import { allPlayers } from "./store.js";
 import { placeById, DISTRICTS, districtOfPlace } from "../shared/places.js";
@@ -11,7 +12,7 @@ export function logEvent(playerId, type, data = null) {
   try {
     insert.run(Date.now(), playerId || null, type, data ? JSON.stringify(data) : null);
   } catch (err) {
-    console.error("[analytics]", err.message);
+    logError("[analytics]", err);
   }
 }
 

@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Server } from "socket.io";
 import { config } from "./config.js";
+import { logError, installCrashLogging } from "./safeLog.js";
+installCrashLogging(); // crashes are logged without headers or keys
 import { registerDevTools } from "./devTools.js";
 import { validZone } from "../shared/gacha.js";
 import { upsertPlayer, getPlayer, updatePlayer } from "./store.js";
@@ -114,7 +116,7 @@ io.on("connection", socket => {
       const res = await fn(payload || {});
       cb(res?.error ? { ok: false, ...res } : { ok: true, ...res });
     } catch (err) {
-      console.error("[auth]", err);
+      logError("[auth]", err);
       cb({ ok: false, error: "server error" });
     }
   };
@@ -195,7 +197,7 @@ io.on("connection", socket => {
       const result = await handler(playerId, payload || {});
       reply(result?.error ? { ok: false, ...result } : { ok: true, ...result });
     } catch (err) {
-      console.error("[npc] handler error:", err);
+      logError("[npc] handler error:", err);
       reply({ ok: false, error: "server error" });
     }
   };
@@ -377,7 +379,7 @@ io.on("connection", socket => {
         socket.emit("player:state", { state: publicState(playerId) });
         if (res.quest.finished) broadcastProfile(socket.id); // everyone sees the new badge
       }
-    }).catch(err => console.error("[npc] close:", err));
+    }).catch(err => logError("[npc] close:", err));
     return {};
   }));
 
