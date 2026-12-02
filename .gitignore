@@ -12,3 +12,6 @@ backups/
 data/kuji.json
 .claude/
 playtest-report.md
+
+# A separate, private project that lives in this folder: never upload it.
+where-is-her-name/
